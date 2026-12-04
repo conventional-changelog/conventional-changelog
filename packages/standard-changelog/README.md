@@ -3,7 +3,6 @@
 [![ESM-only package][package]][package-url]
 [![NPM version][npm]][npm-url]
 [![Node version][node]][node-url]
-[![Dependencies status][deps]][deps-url]
 [![Install size][size]][size-url]
 [![Build status][build]][build-url]
 [![Coverage status][coverage]][coverage-url]
@@ -17,10 +16,7 @@
 [node]: https://img.shields.io/node/v/standard-changelog.svg
 [node-url]: https://nodejs.org
 
-[deps]: https://img.shields.io/librariesio/release/npm/standard-changelog
-[deps-url]: https://libraries.io/npm/standard-changelog
-
-[size]: https://packagephobia.com/badge?p=standard-changelog
+[size]: https://badgen.net/packagephobia/install/standard-changelog
 [size-url]: https://packagephobia.com/result?p=standard-changelog
 
 [build]: https://img.shields.io/github/actions/workflow/status/conventional-changelog/conventional-changelog/tests.yaml?branch=master

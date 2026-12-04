@@ -3,7 +3,6 @@
 [![ESM-only package][package]][package-url]
 [![NPM version][npm]][npm-url]
 [![Node version][node]][node-url]
-[![Dependencies status][deps]][deps-url]
 [![Install size][size]][size-url]
 [![Build status][build]][build-url]
 [![Coverage status][coverage]][coverage-url]
@@ -17,10 +16,7 @@
 [node]: https://img.shields.io/node/v/@conventional-changelog/git-client.svg
 [node-url]: https://nodejs.org
 
-[deps]: https://img.shields.io/librariesio/release/npm/@conventional-changelog/git-client
-[deps-url]: https://libraries.io/npm/@conventional-changelog%2Fgit-client
-
-[size]: https://packagephobia.com/badge?p=@conventional-changelog/git-client
+[size]: https://badgen.net/packagephobia/install/@conventional-changelog/git-client
 [size-url]: https://packagephobia.com/result?p=@conventional-changelog/git-client
 
 [build]: https://img.shields.io/github/actions/workflow/status/conventional-changelog/conventional-changelog/tests.yaml?branch=master
