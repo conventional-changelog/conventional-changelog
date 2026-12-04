@@ -3,7 +3,6 @@
 [![ESM-only package][package]][package-url]
 [![NPM version][npm]][npm-url]
 [![Node version][node]][node-url]
-[![Dependencies status][deps]][deps-url]
 [![Install size][size]][size-url]
 [![Build status][build]][build-url]
 [![Coverage status][coverage]][coverage-url]
@@ -17,10 +16,7 @@
 [node]: https://img.shields.io/node/v/conventional-commits-parser.svg
 [node-url]: https://nodejs.org
 
-[deps]: https://img.shields.io/librariesio/release/npm/conventional-commits-parser
-[deps-url]: https://libraries.io/npm/conventional-commits-parser
-
-[size]: https://packagephobia.com/badge?p=conventional-commits-parser
+[size]: https://badgen.net/packagephobia/install/conventional-commits-parser
 [size-url]: https://packagephobia.com/result?p=conventional-commits-parser
 
 [build]: https://img.shields.io/github/actions/workflow/status/conventional-changelog/conventional-changelog/tests.yaml?branch=master
