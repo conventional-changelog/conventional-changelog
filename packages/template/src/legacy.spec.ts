@@ -5,7 +5,7 @@ import {
 } from 'vitest'
 import { createLegacyWriterGuard } from './legacy.js'
 
-describe('@conventional-changelog/template', () => {
+describe('template', () => {
   describe('legacy', () => {
     describe('createLegacyWriterGuard', () => {
       it('should plant a mainTemplate which triggers the handlebars helperMissing hook', () => {

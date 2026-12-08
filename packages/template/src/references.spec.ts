@@ -16,7 +16,7 @@ function createFormatter(options = {}) {
   })
 }
 
-describe('@conventional-changelog/template', () => {
+describe('template', () => {
   describe('references', () => {
     describe('createReferencesFormatter', () => {
       it('should format issue and user references', () => {

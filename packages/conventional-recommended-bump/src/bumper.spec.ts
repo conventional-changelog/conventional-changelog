@@ -54,19 +54,19 @@ tearsWithJoy(() => {
   testTools?.cleanup()
 })
 
-afterAll(() => {
-  testTools?.cleanup()
-})
-
 describe('conventional-recommended-bump', () => {
+  afterAll(() => {
+    testTools?.cleanup()
+  })
+
   it('should return an error if there are no commits in the repository', async () => {
     preparing(1)
 
-    await expect(() => new Bumper(testTools.cwd).bump(() => Promise.resolve(undefined))).rejects.toThrow()
+    await expect(() => new Bumper(testTools.cwd).bump(() => Promise.resolve(undefined))).rejects.toThrow(/HEAD/)
   })
 
   describe('conventionalcommits ! in isolation', () => {
-    it('recommends major if ! is used in isolation', async () => {
+    it('should recommend major if ! is used in isolation', async () => {
       preparing(2)
 
       const bumper = new Bumper(testTools.cwd).loadPreset('conventionalcommits')
@@ -133,7 +133,7 @@ describe('conventional-recommended-bump', () => {
   })
 
   describe('loading a preset package', () => {
-    it('recommends a patch release for a feature when preMajor=true', async () => {
+    it('should recommend a patch release for a feature when preMajor=true', async () => {
       preparing(4)
 
       const bumper = new Bumper(testTools.cwd).loadPreset({
@@ -149,7 +149,7 @@ describe('conventional-recommended-bump', () => {
       })
     })
 
-    it('recommends a minor release for a feature when preMajor=false', async () => {
+    it('should recommend a minor release for a feature when preMajor=false', async () => {
       preparing(4)
 
       const bumper = new Bumper(testTools.cwd).loadPreset('conventionalcommits')
@@ -192,7 +192,7 @@ describe('conventional-recommended-bump', () => {
       expect(commits.length).toBe(2)
     })
 
-    it('throws an error if unable to load a preset package', async () => {
+    it('should throw an error if unable to load a preset package', async () => {
       preparing(6)
 
       const bumper = new Bumper(testTools.cwd).loadPreset('does-not-exist')
@@ -200,7 +200,7 @@ describe('conventional-recommended-bump', () => {
       await expect(() => bumper.bump()).rejects.toThrow('Unable to load the "does-not-exist" preset. Please make sure it\'s installed.')
     })
 
-    it('recommends a minor release for a breaking change when preMajor=true', async () => {
+    it('should recommend a minor release for a breaking change when preMajor=true', async () => {
       preparing(6)
 
       const bumper = new Bumper(testTools.cwd).loadPreset({
@@ -216,7 +216,7 @@ describe('conventional-recommended-bump', () => {
       })
     })
 
-    it('recommends a major release for a breaking change when preMajor=false', async () => {
+    it('should recommend a major release for a breaking change when preMajor=false', async () => {
       preparing(6)
 
       const bumper = new Bumper(testTools.cwd).loadPreset('conventionalcommits')

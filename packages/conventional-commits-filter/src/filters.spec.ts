@@ -10,7 +10,7 @@ describe('conventional-commits-filter', () => {
   describe('filters', () => {
     describe('filterRevertedCommits', () => {
       it('should error if `commits` is not an iterable', async () => {
-        await expect(filterRevertedCommits(null as any).next()).rejects.toThrow()
+        await expect(filterRevertedCommits(null as any).next()).rejects.toThrow('Symbol(Symbol.asyncIterator)')
       })
 
       it('should filter reverted commits', async () => {

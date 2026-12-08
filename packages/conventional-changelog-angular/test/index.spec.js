@@ -89,11 +89,11 @@ tearsWithJoy(() => {
   testTools?.cleanup()
 })
 
-afterAll(() => {
-  testTools?.cleanup()
-})
-
 describe('conventional-changelog-angular', () => {
+  afterAll(() => {
+    testTools?.cleanup()
+  })
+
   it('should render preamble after release header', async () => {
     preparing(1)
 

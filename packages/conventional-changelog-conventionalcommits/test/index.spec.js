@@ -125,11 +125,11 @@ tearsWithJoy(() => {
   testTools?.cleanup()
 })
 
-afterAll(() => {
-  testTools?.cleanup()
-})
-
 describe('conventional-changelog-conventionalcommits', () => {
+  afterAll(() => {
+    testTools?.cleanup()
+  })
+
   it('should render preamble after release header', async () => {
     preparing(1)
 
@@ -641,7 +641,7 @@ describe('conventional-changelog-conventionalcommits', () => {
     expect(chunks[0]).toContain('bump @dummy/package from')
   })
 
-  it('supports multiple lines of footer information', async () => {
+  it('should support multiple lines of footer information', async () => {
     preparing(9)
 
     const log = new ConventionalChangelog(testTools.cwd)
@@ -656,7 +656,7 @@ describe('conventional-changelog-conventionalcommits', () => {
     expect(chunks[0]).toContain('this completely changes the API')
   })
 
-  it('does not require that types are case sensitive', async () => {
+  it('should not require that types are case sensitive', async () => {
     preparing(9)
 
     const log = new ConventionalChangelog(testTools.cwd)
@@ -668,7 +668,7 @@ describe('conventional-changelog-conventionalcommits', () => {
     expect(chunks[0]).toContain('incredible new flag')
   })
 
-  it('populates breaking change if ! is present', async () => {
+  it('should populate breaking change if ! is present', async () => {
     preparing(9)
 
     const log = new ConventionalChangelog(testTools.cwd)
@@ -680,7 +680,7 @@ describe('conventional-changelog-conventionalcommits', () => {
     expect(chunks[0]).toMatch(/incredible new flag FIXES: \[#33]\(https:\/\/github\.com\/conventional-changelog\/conventional-changelog\/issues\/33\)\r?\n/)
   })
 
-  it('parses both default (Revert "<subject>") and custom (revert: <subject>) revert commits', async () => {
+  it('should parse both default (Revert "<subject>") and custom (revert: <subject>) revert commits', async () => {
     preparing(10)
 
     const log = new ConventionalChangelog(testTools.cwd)

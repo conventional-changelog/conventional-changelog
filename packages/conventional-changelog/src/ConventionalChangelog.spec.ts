@@ -171,11 +171,11 @@ tearsWithJoy(() => {
   testTools?.cleanup()
 })
 
-afterAll(() => {
-  testTools?.cleanup()
-})
-
 describe('conventional-changelog', () => {
+  afterAll(() => {
+    testTools?.cleanup()
+  })
+
   describe('ConventionalChangelog', () => {
     it('should work if there is no tag', async () => {
       preparing(1)
@@ -436,7 +436,7 @@ describe('conventional-changelog', () => {
       expect(chunks[0]).toContain('closes [#1](https://unknown-host/issues/1)')
     })
 
-    it('should fallback to use repo url if repo is repository is null', async () => {
+    it('should fallback to use full repo url if host is unknown', async () => {
       preparing(3)
 
       const log = new ConventionalChangelog(testTools.cwd)
@@ -726,7 +726,7 @@ describe('conventional-changelog', () => {
       expect(chunks[2]).toContain('# 0.1.0')
     })
 
-    it('semverTags should be attached to the `context` object', async () => {
+    it('should attach `gitSemverTags` to the `context` object', async () => {
       preparing(6)
 
       const log = new ConventionalChangelog(testTools.cwd)
@@ -1134,7 +1134,7 @@ describe('conventional-changelog', () => {
         expect(chunks[1]).toBe('\nv2.0.0...v3.0.0\n')
       })
 
-      it('`context.previousTag` and `context.currentTag` should be `null` if `keyCommit.gitTags` is not a semver', async () => {
+      it('should set `context.previousTag` and `context.currentTag` to `null` if `keyCommit.gitTags` is not a semver', async () => {
         const { tail } = preparing(12)
         const log = new ConventionalChangelog(testTools.cwd)
           .readPackage()
@@ -1349,7 +1349,7 @@ describe('conventional-changelog', () => {
         expect(chunks[2]).toBe('\nv2.0.0...v3.0.0\n')
       })
 
-      it('takes into account tagPrefix option', async () => {
+      it('should take into account tagPrefix option', async () => {
         preparing(16)
 
         const log = new ConventionalChangelog(testTools.cwd)
@@ -1407,7 +1407,7 @@ describe('conventional-changelog', () => {
     })
 
     describe('lerna style repository', () => {
-      it('handles upcoming release', async () => {
+      it('should handle upcoming release', async () => {
         preparing(16)
 
         const log = new ConventionalChangelog(testTools.cwd)
@@ -1429,7 +1429,7 @@ describe('conventional-changelog', () => {
         expect(chunks[0]).not.toContain('something unreleased yet :)')
       })
 
-      it('takes into account lerna tag format when generating context.currentTag', async () => {
+      it('should take into account lerna tag format when generating context.currentTag', async () => {
         preparing(16)
 
         const log = new ConventionalChangelog(testTools.cwd)

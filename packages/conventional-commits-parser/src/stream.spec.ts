@@ -3,7 +3,10 @@ import {
   it,
   expect
 } from 'vitest'
-import { through } from '../../../tools/index.js'
+import {
+  through,
+  toArray
+} from '../../../tools/index.js'
 import { parseCommitsStream } from './stream.js'
 
 describe('conventional-commits-parser', () => {
@@ -40,33 +43,22 @@ describe('conventional-commits-parser', () => {
         })
         stream.end()
 
-        let i = 0
+        const chunks = await toArray(stream.pipe(parseCommitsStream()))
 
-        for await (const chunk of stream.pipe(parseCommitsStream())) {
-          if (i === 0) {
-            expect(chunk.header).toBe('feat(ng-list): Allow custom separator')
-          } else if (i === 1) {
-            expect(chunk.notes).toEqual([
-              {
-                title: 'BREAKING CHANGE',
-                text: 'some breaking change'
-              }
-            ])
-          } else if (i === 2) {
-            expect(chunk.header).toBe('fix(zzz): Very cool commit')
-          } else if (i === 3) {
-            expect(chunk.header).toBe('chore(scope with spaces): some chore')
-          } else if (i === 4) {
-            expect(chunk.revert).toEqual({
-              header: 'throw an error if a callback is passed to animate methods',
-              hash: '9bb4d6ccbe80b7704c6b7f53317ca8146bc103ca'
-            })
+        expect(chunks.length).toBe(5)
+        expect(chunks[0].header).toBe('feat(ng-list): Allow custom separator')
+        expect(chunks[1].notes).toEqual([
+          {
+            title: 'BREAKING CHANGE',
+            text: 'some breaking change'
           }
-
-          i++
-        }
-
-        expect(i).toBe(5)
+        ])
+        expect(chunks[2].header).toBe('fix(zzz): Very cool commit')
+        expect(chunks[3].header).toBe('chore(scope with spaces): some chore')
+        expect(chunks[4].revert).toEqual({
+          header: 'throw an error if a callback is passed to animate methods',
+          hash: '9bb4d6ccbe80b7704c6b7f53317ca8146bc103ca'
+        })
       })
 
       it('should ignore malformed commits', async () => {
@@ -144,68 +136,59 @@ describe('conventional-commits-parser', () => {
 
       it('should take options', async () => {
         const stream = through()
-        let i = 0
 
         commits.forEach((commit) => {
           stream.write(commit)
         })
         stream.end()
 
-        for await (const chunk of stream.pipe(parseCommitsStream({
+        const chunks = await toArray(stream.pipe(parseCommitsStream({
           headerPattern: /^(\w*)(?:\(([\w$.\-* ]*)\))? (.*)$/,
           noteKeywords: ['BREAKING CHANGES'],
           referenceActions: ['fix']
-        }))) {
-          if (i === 0) {
-            expect(chunk.type).toBe('feat')
-            expect(chunk.scope).toBe('ng-list')
-            expect(chunk.subject).toBe('Allow custom separator')
-            expect(chunk.references).toEqual([
-              {
-                action: 'Fix',
-                owner: null,
-                repository: null,
-                issue: '123',
-                raw: '#123',
-                prefix: '#'
-              },
-              {
-                action: null,
-                owner: null,
-                repository: null,
-                issue: '25',
-                raw: 'Closes #25',
-                prefix: '#'
-              },
-              {
-                action: 'fix',
-                owner: null,
-                repository: null,
-                issue: '33',
-                raw: '#33',
-                prefix: '#'
-              }
-            ])
-          } else
-            if (i === 1) {
-              expect(chunk.type).toBe('fix')
-              expect(chunk.scope).toBe('ng-list')
-              expect(chunk.subject).toBe('Another custom separator')
-              expect(chunk.notes[0]).toEqual({
-                title: 'BREAKING CHANGES',
-                text: 'some breaking changes'
-              })
-            }
+        })))
 
-          i++
-        }
-
-        expect(i).toBe(2)
+        expect(chunks.length).toBe(2)
+        expect(chunks[0].type).toBe('feat')
+        expect(chunks[0].scope).toBe('ng-list')
+        expect(chunks[0].subject).toBe('Allow custom separator')
+        expect(chunks[0].references).toEqual([
+          {
+            action: 'Fix',
+            owner: null,
+            repository: null,
+            issue: '123',
+            raw: '#123',
+            prefix: '#'
+          },
+          {
+            action: null,
+            owner: null,
+            repository: null,
+            issue: '25',
+            raw: 'Closes #25',
+            prefix: '#'
+          },
+          {
+            action: 'fix',
+            owner: null,
+            repository: null,
+            issue: '33',
+            raw: '#33',
+            prefix: '#'
+          }
+        ])
+        expect(chunks[1].type).toBe('fix')
+        expect(chunks[1].scope).toBe('ng-list')
+        expect(chunks[1].subject).toBe('Another custom separator')
+        expect(chunks[1].notes[0]).toEqual({
+          title: 'BREAKING CHANGES',
+          text: 'some breaking changes'
+        })
       })
 
       it('should take more complex options', async () => {
         const stream = through()
-        let i = 0
 
         commits.forEach((commit) => {
           stream.write(commit)
@@ -214,7 +197,7 @@ describe('conventional-commits-parser', () => {
         stream.write('Revert "throw an error if a callback is passed to animate methods"\n\nThis reverts commit 9bb4d6ccbe80b7704c6b7f53317ca8146bc103ca.')
         stream.end()
 
-        for await (const chunk of stream.pipe(parseCommitsStream({
+        const chunks = await toArray(stream.pipe(parseCommitsStream({
           fieldPattern: /^-(.*?)-$/,
           headerPattern: /^(\w*)(?:\(([\w$.\-* ]*)\))? (.*)$/,
           headerCorrespondence: [
@@ -228,56 +211,48 @@ describe('conventional-commits-parser', () => {
           revertPattern: /^Revert\s"([\s\S]*)"\s*This reverts commit (\w*)\.?/,
           mergePattern: /^Merge pull request #(\d+) from (.*)$/,
           revertCorrespondence: ['header']
-        }))) {
-          if (i === 0) {
-            expect(chunk.subject).toBe('feat')
-            expect(chunk.type).toBe('ng-list')
-            expect(chunk.scope).toBe('Allow custom separator')
-            expect(chunk.references).toEqual([
-              {
-                action: 'Fix',
-                owner: null,
-                repository: null,
-                issue: '123',
-                raw: '#123',
-                prefix: '#'
-              },
-              {
-                action: null,
-                owner: null,
-                repository: null,
-                issue: '25',
-                raw: 'Closes #25',
-                prefix: '#'
-              },
-              {
-                action: 'fix',
-                owner: null,
-                repository: null,
-                issue: '33',
-                raw: '#33',
-                prefix: '#'
-              }
-            ])
-          } else if (i === 1) {
-            expect(chunk.type).toBe('ng-list')
-            expect(chunk.scope).toBe('Another custom separator')
-            expect(chunk.subject).toBe('fix')
-            expect(chunk.notes[0]).toEqual({
-              title: 'BREAKING CHANGES',
-              text: 'some breaking changes'
-            })
-          } else if (i === 2) {
-            expect(chunk.header).toBe('blabla')
-            expect(chunk.hash).toBe('9b1aff905b638aa274a5fc8f88662df446d374bd')
-          } else if (i === 3) {
-            expect(chunk.revert.header).toBe('throw an error if a callback is passed to animate methods')
+        })))
+
+        expect(chunks.length).toBe(4)
+        expect(chunks[0].subject).toBe('feat')
+        expect(chunks[0].type).toBe('ng-list')
+        expect(chunks[0].scope).toBe('Allow custom separator')
+        expect(chunks[0].references).toEqual([
+          {
+            action: 'Fix',
+            owner: null,
+            repository: null,
+            issue: '123',
+            raw: '#123',
+            prefix: '#'
+          },
+          {
+            action: null,
+            owner: null,
+            repository: null,
+            issue: '25',
+            raw: 'Closes #25',
+            prefix: '#'
+          },
+          {
+            action: 'fix',
+            owner: null,
+            repository: null,
+            issue: '33',
+            raw: '#33',
+            prefix: '#'
           }
-
-          i++
-        }
-
-        expect(i).toBe(4)
+        ])
+        expect(chunks[1].type).toBe('ng-list')
+        expect(chunks[1].scope).toBe('Another custom separator')
+        expect(chunks[1].subject).toBe('fix')
+        expect(chunks[1].notes[0]).toEqual({
+          title: 'BREAKING CHANGES',
+          text: 'some breaking changes'
+        })
+        expect(chunks[2].header).toBe('blabla')
+        expect(chunks[2].hash).toBe('9b1aff905b638aa274a5fc8f88662df446d374bd')
+        expect(chunks[3].revert.header).toBe('throw an error if a callback is passed to animate methods')
       })
     })
   })
