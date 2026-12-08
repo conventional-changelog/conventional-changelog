@@ -427,6 +427,24 @@ describe('conventional-commits-parser', () => {
         expect(result['git-tags']).toBe('v1.0.0')
       })
 
+      it('should parse a note followed by a field marker without a value', () => {
+        const result = parser.parse(
+          'feat: x\n'
+          + '\n'
+          + 'BREAKING CHANGE: a\n'
+          + '-hash-'
+        )
+
+        expect(result.notes).toEqual([
+          {
+            title: 'BREAKING CHANGE',
+            text: 'a'
+          }
+        ])
+        expect(result.footer).toBe('BREAKING CHANGE: a')
+        expect(result.hash).toBeUndefined()
+      })
+
       it('should deduplicate references when the same issue appears multiple times', () => {
         const commit = 'feat(ng-list): Allow custom separator\n'
           + 'Closes #123\nCloses #123\nFixes #123\n'

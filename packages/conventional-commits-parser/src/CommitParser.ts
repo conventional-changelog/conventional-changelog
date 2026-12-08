@@ -275,7 +275,8 @@ export class CommitParser {
       this.nextLine()
 
       while (this.isLineAvailable()) {
-        if (this.parseMeta()) {
+        // parseMeta also reads a field marker without a value, which may be the last line
+        if (this.parseMeta() || !this.isLineAvailable()) {
           return true
         }
 
