@@ -5,7 +5,8 @@ import {
 } from 'vitest'
 import {
   delay,
-  throughObj
+  throughObj,
+  toArray
 } from '../../../tools/index.js'
 import { defaultCommitTransform } from './options.js'
 import { formatDate } from './utils.js'
@@ -445,7 +446,6 @@ describe('conventional-changelog-writer', () => {
 
       describe('when commits are not reversed', () => {
         it('should generate on `\'version\'` if it\'s a valid semver', async () => {
-          let i = 0
           const changelog = await writeChangelogString(commits)
 
           expect(changelog).toContain(`## (${todayUtc}`)
@@ -455,33 +455,26 @@ describe('conventional-changelog-writer', () => {
           expect(changelog).toContain('perf(template): ')
           expect(changelog).toContain('refactor(name): ')
 
-          for await (let chunk of getStream().pipe(writeChangelogStream())) {
-            chunk = chunk.toString()
+          const chunks = (await toArray(getStream().pipe(writeChangelogStream()))).map(chunk => chunk.toString())
 
-            if (i === 0) {
-              expect(chunk).toContain(`## (${todayUtc}`)
-              expect(chunk).toContain('feat(scope): ')
+          expect(chunks.length).toBe(2)
 
-              expect(chunk).not.toContain('fix(ng-list): ')
-              expect(chunk).not.toContain('perf(template): ')
-              expect(chunk).not.toContain('refactor(name): ')
-            } else {
-              expect(chunk).toContain('## <small>1.0.1 (2015-04-07)</small>')
-              expect(chunk).toContain('fix(ng-list): ')
-              expect(chunk).toContain('perf(template): ')
-              expect(chunk).toContain('refactor(name): ')
+          expect(chunks[0]).toContain(`## (${todayUtc}`)
+          expect(chunks[0]).toContain('feat(scope): ')
 
-              expect(chunk).not.toContain('feat(scope): ')
-            }
+          expect(chunks[0]).not.toContain('fix(ng-list): ')
+          expect(chunks[0]).not.toContain('perf(template): ')
+          expect(chunks[0]).not.toContain('refactor(name): ')
 
-            i++
-          }
+          expect(chunks[1]).toContain('## <small>1.0.1 (2015-04-07)</small>')
+          expect(chunks[1]).toContain('fix(ng-list): ')
+          expect(chunks[1]).toContain('perf(template): ')
+          expect(chunks[1]).toContain('refactor(name): ')
 
-          expect(i).toBe(2)
+          expect(chunks[1]).not.toContain('feat(scope): ')
         })
 
-        it('`generateOn` could be a string', async () => {
-          let i = 0
+        it('should take a string as `generateOn`', async () => {
           const commits = [
             {
               header: 'feat(scope): broadcast $destroy event on scope destruction',
@@ -539,36 +532,28 @@ describe('conventional-changelog-writer', () => {
           expect(changelog).toContain('refactor(name): rename this module to conventional-changelog-writer')
           expect(changelog).toContain('perf(template): tweak')
 
-          for await (let chunk of upstream.pipe(writeChangelogStream({}, {
+          const chunks = (await toArray(upstream.pipe(writeChangelogStream({}, {
             generateOn: 'version'
-          }))) {
-            chunk = chunk.toString()
+          })))).map(chunk => chunk.toString())
 
-            if (i === 0) {
-              expect(chunk).toContain(`## (${todayUtc}`)
+          expect(chunks.length).toBe(4)
 
-              expect(chunk).not.toContain('## 1.0.1 (2015-04-07)')
-            } else if (i === 1) {
-              expect(chunk).toContain('feat(scope): broadcast $destroy event on scope destruction')
-              expect(chunk).not.toContain('<a name=""></a>')
-            } else if (i === 2) {
-              expect(chunk).toContain('fix(ng-list): Allow custom separator')
-              expect(chunk).toContain('perf(template): tweak')
-            } else if (i === 3) {
-              expect(chunk).toContain('refactor(name): rename this module to conventional-changelog-writer')
-              expect(chunk).not.toContain('perf(template): tweak')
-            }
+          expect(chunks[0]).toContain(`## (${todayUtc}`)
 
-            i++
-          }
+          expect(chunks[0]).not.toContain('## 1.0.1 (2015-04-07)')
 
-          expect(i).toBe(4)
+          expect(chunks[1]).toContain('feat(scope): broadcast $destroy event on scope destruction')
+          expect(chunks[1]).not.toContain('<a name=""></a>')
+
+          expect(chunks[2]).toContain('fix(ng-list): Allow custom separator')
+          expect(chunks[2]).toContain('perf(template): tweak')
+
+          expect(chunks[3]).toContain('refactor(name): rename this module to conventional-changelog-writer')
+          expect(chunks[3]).not.toContain('perf(template): tweak')
         })
 
-        it('`generateOn` could be a function', async () => {
-          let i = 0
-
-          for await (let chunk of getStream().pipe(writeChangelogStream({}, {
+        it('should take a function as `generateOn`', async () => {
+          const chunks = (await toArray(getStream().pipe(writeChangelogStream({}, {
             generateOn(commit, commits, context, options) {
               expect(commits.length).toBeTypeOf('number')
               expect(context.commit).toBe('commits')
@@ -576,21 +561,15 @@ describe('conventional-changelog-writer', () => {
 
               return Boolean(commit.version)
             }
-          }))) {
-            chunk = chunk.toString()
+          })))).map(chunk => chunk.toString())
 
-            if (i === 0) {
-              expect(chunk).toContain(`## (${todayUtc}`)
-              expect(chunk).not.toContain('## 1.0.1 (2015-04-07)')
-            }
+          expect(chunks.length).toBe(2)
 
-            i++
-          }
-
-          expect(i).toBe(2)
+          expect(chunks[0]).toContain(`## (${todayUtc}`)
+          expect(chunks[0]).not.toContain('## 1.0.1 (2015-04-07)')
         })
 
-        it('`generateOn` could be a null', async () => {
+        it('should take null as `generateOn`', async () => {
           let i = 0
 
           for await (let chunk of getStream().pipe(writeChangelogStream({}, {
@@ -606,8 +585,7 @@ describe('conventional-changelog-writer', () => {
           expect(i).toBe(1)
         })
 
-        it('version should fall back on `context.version` and `context.date`', async () => {
-          let i = 0
+        it('should fall back on `context.version` and `context.date` for version', async () => {
           const changelog = await writeChangelogString(commits, {
             version: '0.0.1',
             date: '2015-01-01'
@@ -616,72 +594,51 @@ describe('conventional-changelog-writer', () => {
           expect(changelog).toContain('## <small>0.0.1 (2015-01-01)</small>')
           expect(changelog).toContain('## <small>1.0.1 (2015-04-07)</small>')
 
-          for await (let chunk of getStream().pipe(writeChangelogStream({
+          const chunks = (await toArray(getStream().pipe(writeChangelogStream({
             version: '0.0.1',
             date: '2015-01-01'
-          }))) {
-            chunk = chunk.toString()
+          })))).map(chunk => chunk.toString())
 
-            if (i === 0) {
-              expect(chunk).toContain('## <small>0.0.1 (2015-01-01)</small>')
-            } else {
-              expect(chunk).toContain('## <small>1.0.1 (2015-04-07)</small>')
-            }
+          expect(chunks.length).toBe(2)
 
-            i++
-          }
+          expect(chunks[0]).toContain('## <small>0.0.1 (2015-01-01)</small>')
 
-          expect(i).toBe(2)
+          expect(chunks[1]).toContain('## <small>1.0.1 (2015-04-07)</small>')
         })
 
         it('should still generate a block even if the commit is ignored', async () => {
-          let i = 0
-
-          for await (let chunk of getStream().pipe(writeChangelogStream({}, {
+          const chunks = (await toArray(getStream().pipe(writeChangelogStream({}, {
             transform() {
               return null
             }
-          }))) {
-            chunk = chunk.toString()
+          })))).map(chunk => chunk.toString())
 
-            if (i === 0) {
-              expect(chunk).toBe(`## (${todayUtc})\n`)
-            } else {
-              expect(chunk).toBe('\n## <small>1.0.1 (2015-04-07 15:00:44 +1000)</small>\n')
-            }
+          expect(chunks.length).toBe(2)
 
-            i++
-          }
+          expect(chunks[0]).toBe(`## (${todayUtc})\n`)
 
-          expect(i).toBe(2)
+          expect(chunks[1]).toBe('\n## <small>1.0.1 (2015-04-07 15:00:44 +1000)</small>\n')
         })
 
         it('should include details', async () => {
-          let i = 0
+          const chunks = await toArray(getStream().pipe(writeChangelogStream({}, {}, true)))
 
-          for await (const chunk of getStream().pipe(writeChangelogStream({}, {}, true))) {
-            if (i === 0) {
-              expect(chunk.log).toContain(`## (${todayUtc})\n\n`)
-              expect(chunk.log).toContain('feat(scope): broadcast $destroy event on scope destruction')
-              expect(chunk.keyCommit).toBe(null)
-            } else {
-              expect(chunk.log).toContain('## <small>1.0.1 (2015-04-07)</small>\n\n')
-              expect(chunk.log).toContain('fix(ng-list): Allow custom separator')
-              expect(chunk.log).toContain('perf(template): tweak')
-              expect(chunk.log).toContain('refactor(name): rename this module to conventional-changelog-writer')
-              expect(chunk.keyCommit.body).toBe('bla bla bla')
-              expect(chunk.keyCommit.committerDate).toBe('2015-04-07')
-              expect(chunk.keyCommit.version).toBe('1.0.1')
-            }
+          expect(chunks.length).toBe(2)
 
-            i++
-          }
+          expect(chunks[0].log).toContain(`## (${todayUtc})\n\n`)
+          expect(chunks[0].log).toContain('feat(scope): broadcast $destroy event on scope destruction')
+          expect(chunks[0].keyCommit).toBe(null)
 
-          expect(i).toBe(2)
+          expect(chunks[1].log).toContain('## <small>1.0.1 (2015-04-07)</small>\n\n')
+          expect(chunks[1].log).toContain('fix(ng-list): Allow custom separator')
+          expect(chunks[1].log).toContain('perf(template): tweak')
+          expect(chunks[1].log).toContain('refactor(name): rename this module to conventional-changelog-writer')
+          expect(chunks[1].keyCommit.body).toBe('bla bla bla')
+          expect(chunks[1].keyCommit.committerDate).toBe('2015-04-07')
+          expect(chunks[1].keyCommit.version).toBe('1.0.1')
         })
 
         it('should not flush when previous release is generated', async () => {
-          let i = 0
           const upstream = throughObj()
 
           upstream.write({
@@ -714,24 +671,18 @@ describe('conventional-changelog-writer', () => {
           })
           upstream.end()
 
-          for await (let chunk of upstream.pipe(writeChangelogStream({
+          const chunks = (await toArray(upstream.pipe(writeChangelogStream({
             version: 'v2.0.0'
           }, {
             doFlush: false
-          }))) {
-            chunk = chunk.toString()
+          })))).map(chunk => chunk.toString())
 
-            if (i === 0) {
-              expect(chunk).toContain('1.0.0')
-              expect(chunk).not.toContain('2.0.0')
-            } else {
-              expect(chunk).toContain('0.1.4')
-            }
+          expect(chunks.length).toBe(2)
 
-            i++
-          }
+          expect(chunks[0]).toContain('1.0.0')
+          expect(chunks[0]).not.toContain('2.0.0')
 
-          expect(i).toBe(2)
+          expect(chunks[1]).toContain('0.1.4')
         })
 
         it('should not flush when it is the only potential release', async () => {
@@ -765,7 +716,6 @@ describe('conventional-changelog-writer', () => {
 
       describe('when commits are reversed', () => {
         it('should generate on `\'version\'` if it\'s a valid semver', async () => {
-          let i = 0
           const commits = [
             {
               header: 'feat(scope): broadcast $destroy event on scope destruction',
@@ -830,107 +780,80 @@ describe('conventional-changelog-writer', () => {
 
 ## (${todayUtc})`)
 
-          for await (let chunk of upstream.pipe(writeChangelogStream({}, {
+          const chunks = (await toArray(upstream.pipe(writeChangelogStream({}, {
             reverse: true
-          }))) {
-            chunk = chunk.toString()
+          })))).map(chunk => chunk.toString())
 
-            if (i === 0) {
-              expect(chunk).toContain('## <small>1.0.1 (2015-04-07)</small>')
-              expect(chunk).toContain('feat(scope): ')
+          expect(chunks.length).toBe(4)
 
-              expect(chunk).not.toContain('perf(template): ')
-              expect(chunk).not.toContain('refactor(name): ')
-            } else if (i === 1) {
-              expect(chunk).toContain('## <small>2.0.1 (2015-04-07)</small>')
-              expect(chunk).toContain('fix(ng-list): ')
+          expect(chunks[0]).toContain('## <small>1.0.1 (2015-04-07)</small>')
+          expect(chunks[0]).toContain('feat(scope): ')
 
-              expect(chunk).not.toContain('feat(scope): ')
-            } else if (i === 2) {
-              expect(chunk).toContain('#')
-              expect(chunk).toContain('perf(template): ')
-              expect(chunk).toContain('refactor(name): ')
-            } else if (i === 3) {
-              expect(chunk).toContain(`## (${todayUtc}`)
-            }
+          expect(chunks[0]).not.toContain('perf(template): ')
+          expect(chunks[0]).not.toContain('refactor(name): ')
 
-            i++
-          }
+          expect(chunks[1]).toContain('## <small>2.0.1 (2015-04-07)</small>')
+          expect(chunks[1]).toContain('fix(ng-list): ')
 
-          expect(i).toBe(4)
+          expect(chunks[1]).not.toContain('feat(scope): ')
+
+          expect(chunks[2]).toContain('#')
+          expect(chunks[2]).toContain('perf(template): ')
+          expect(chunks[2]).toContain('refactor(name): ')
+
+          expect(chunks[3]).toContain(`## (${todayUtc}`)
         })
 
         it('should still generate a block even if the commit is ignored', async () => {
-          let i = 0
-
-          for await (let chunk of getStream().pipe(writeChangelogStream({}, {
+          const chunks = (await toArray(getStream().pipe(writeChangelogStream({}, {
             transform() {
               return null
             },
             reverse: true
-          }))) {
-            chunk = chunk.toString()
+          })))).map(chunk => chunk.toString())
 
-            if (i === 0) {
-              expect(chunk).toBe('## <small>1.0.1 (2015-04-07 15:00:44 +1000)</small>\n')
-            } else {
-              expect(chunk).toBe(`\n## (${todayUtc})\n`)
-            }
+          expect(chunks.length).toBe(2)
 
-            i++
-          }
+          expect(chunks[0]).toBe('## <small>1.0.1 (2015-04-07 15:00:44 +1000)</small>\n')
 
-          expect(i).toBe(2)
+          expect(chunks[1]).toBe(`\n## (${todayUtc})\n`)
         })
 
         it('should generated date using formatDate option', async () => {
-          let i = 0
-
-          for await (const chunk of getStream().pipe(writeChangelogStream({}, {
+          const chunks = await toArray(getStream().pipe(writeChangelogStream({}, {
             formatDate() {
               return 'formatted date'
             },
             transform() {
               return null
             }
-          }))) {
-            if (i === 0) {
-              expect(chunk).toBe(`## (formatted date)\n`)
-            }
+          })))
 
-            i++
-          }
+          expect(chunks.length).toBe(2)
 
-          expect(i).toBe(2)
+          expect(chunks[0]).toBe(`## (formatted date)\n`)
         })
 
         it('should include details', async () => {
-          let i = 0
-
-          for await (const chunk of getStream().pipe(writeChangelogStream({}, {
+          const chunks = await toArray(getStream().pipe(writeChangelogStream({}, {
             reverse: true
-          }, true))) {
-            if (i === 0) {
-              expect(chunk.log).toContain('## <small>1.0.1 (2015-04-07)</small>\n\n')
-              expect(chunk.log).toContain('broadcast $destroy event on scope destruction')
-              expect(chunk.log).toContain('fix(ng-list):')
-              expect(chunk.keyCommit.version).toBe('1.0.1')
-              expect(chunk.keyCommit.committerDate).toBe('2015-04-07')
-            } else {
-              expect(chunk.log).toContain(`## (${todayUtc})\n\n`)
-              expect(chunk.log).toContain('perf(template): tweak')
-              expect(chunk.log).toContain('refactor(name): rename this module to conventional-changelog-writer')
-              expect(chunk.keyCommit).toBe(null)
-            }
+          }, true)))
 
-            i++
-          }
+          expect(chunks.length).toBe(2)
 
-          expect(i).toBe(2)
+          expect(chunks[0].log).toContain('## <small>1.0.1 (2015-04-07)</small>\n\n')
+          expect(chunks[0].log).toContain('broadcast $destroy event on scope destruction')
+          expect(chunks[0].log).toContain('fix(ng-list):')
+          expect(chunks[0].keyCommit.version).toBe('1.0.1')
+          expect(chunks[0].keyCommit.committerDate).toBe('2015-04-07')
+
+          expect(chunks[1].log).toContain(`## (${todayUtc})\n\n`)
+          expect(chunks[1].log).toContain('perf(template): tweak')
+          expect(chunks[1].log).toContain('refactor(name): rename this module to conventional-changelog-writer')
+          expect(chunks[1].keyCommit).toBe(null)
         })
 
         it('should not flush when previous release is generated', async () => {
-          let i = 0
           const upstream = throughObj()
 
           upstream.write({
@@ -963,25 +886,19 @@ describe('conventional-changelog-writer', () => {
           })
           upstream.end()
 
-          for await (let chunk of upstream.pipe(writeChangelogStream({
+          const chunks = (await toArray(upstream.pipe(writeChangelogStream({
             version: 'v2.0.0'
           }, {
             reverse: true,
             doFlush: false
-          }))) {
-            chunk = chunk.toString()
+          })))).map(chunk => chunk.toString())
 
-            if (i === 0) {
-              expect(chunk).toContain('1.0.0')
-              expect(chunk).not.toContain('2.0.0')
-            } else {
-              expect(chunk).toContain('2.0.290')
-            }
+          expect(chunks.length).toBe(2)
 
-            i++
-          }
+          expect(chunks[0]).toContain('1.0.0')
+          expect(chunks[0]).not.toContain('2.0.0')
 
-          expect(i).toBe(2)
+          expect(chunks[1]).toContain('2.0.290')
         })
       })
 
@@ -1092,7 +1009,7 @@ describe('conventional-changelog-writer', () => {
         }))) {
           chunk.toString()
         }
-      }).rejects.toThrow()
+      }).rejects.toThrow('error')
     })
 
     it('should callback with error on flush', async () => {
@@ -1104,7 +1021,7 @@ describe('conventional-changelog-writer', () => {
         }))) {
           chunk.toString()
         }
-      }).rejects.toThrow()
+      }).rejects.toThrow('error')
     })
 
     it('should show your final context', async () => {

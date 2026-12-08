@@ -1629,7 +1629,7 @@ describe('conventional-commits-parser', () => {
         expect(commit.footer).toBe('Kills #1, #123\nBREAKING AMEND: some breaking change\nsome other breaking change')
       })
 
-      it('should parse properly if important notes comes after references', () => {
+      it('should parse properly if important notes comes after references with custom prefix and other text', () => {
         const commit = customParser.parse(
           'feat(scope): broadcast $destroy event on scope destruction\n'
           + 'perf testing shows that in chrome this change adds 5-15% overhead\n'

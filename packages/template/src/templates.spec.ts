@@ -21,7 +21,7 @@ function render(context: any) {
   return `* ${commitPartial(context, context)}`
 }
 
-describe('@conventional-changelog/template', () => {
+describe('template', () => {
   describe('elements', () => {
     describe('list', () => {
       it('should render multiline items as a single list item', () => {

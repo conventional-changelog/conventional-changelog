@@ -224,8 +224,8 @@ describe('conventional-commits-parser', () => {
           })
           const match = references.exec('amends #1')
 
-          expect(match?.[0]).to.eql('amends #1')
-          expect(match?.[1]).to.eql('amends')
+          expect(match?.[0]).toBe('amends #1')
+          expect(match?.[1]).toBe('amends')
           expect(match?.[2]).toBe('#1')
         })
 

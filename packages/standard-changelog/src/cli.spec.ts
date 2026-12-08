@@ -38,7 +38,7 @@ describe('standard-changelog', () => {
     })
 
     describe('without any argument', () => {
-      it('appends to changelog if it exists', async () => {
+      it('should append to changelog if it exists', async () => {
         testTools.writeFileSync('CHANGELOG.md', '\nold content')
 
         const { exitCode } = await testTools.fork(CLI_PATH)
@@ -51,7 +51,7 @@ describe('standard-changelog', () => {
         expect(content).toMatch(/old content/)
       })
 
-      it('generates changelog if it does not exist', async () => {
+      it('should generate changelog if it does not exist', async () => {
         const { exitCode } = await testTools.fork(CLI_PATH)
 
         expect(exitCode).toBe(0)
@@ -194,7 +194,7 @@ describe('standard-changelog', () => {
       expect(modified).not.toContain('previous')
     })
 
-    it('-k should work', async () => {
+    it('should read the package.json given by -k', async () => {
       const { exitCode } = await testTools.fork(CLI_PATH, ['-k', FIXTURE_PACKAGE_PATH])
 
       expect(exitCode).toBe(0)
@@ -204,7 +204,7 @@ describe('standard-changelog', () => {
       expect(modified).toContain('0.0.17')
     })
 
-    it('--context should work with relative path', async () => {
+    it('should use the context from --context with a relative path', async () => {
       const context = path.relative(testTools.cwd, FIXTURE_CONTEXT_PATH)
       const config = path.relative(testTools.cwd, FIXTURE_CONFIG_PATH)
       const { exitCode } = await testTools.fork(CLI_PATH, [
@@ -223,7 +223,7 @@ describe('standard-changelog', () => {
       expect(modified).toContain('my-repo')
     })
 
-    it('--context should work with absolute path', async () => {
+    it('should use the context from --context with an absolute path', async () => {
       const { exitCode } = await testTools.fork(CLI_PATH, [
         '--context',
         FIXTURE_CONTEXT_PATH,
@@ -238,7 +238,7 @@ describe('standard-changelog', () => {
       expect(modified).toContain('my-repo')
     })
 
-    it('generates full historical changelog on --first-release', async () => {
+    it('should generate full historical changelog on --first-release', async () => {
       testTools.exec('git tag -a v0.0.17 -m "old release"')
 
       const { exitCode } = await testTools.fork(CLI_PATH, [
@@ -255,7 +255,7 @@ describe('standard-changelog', () => {
       testTools.exec('git tag -d v0.0.17')
     })
 
-    it('outputs an error if context file is not found', async () => {
+    it('should output an error if context file is not found', async () => {
       const { stderr, exitCode } = await testTools.fork(CLI_PATH, ['--context', 'missing-file.txt'])
 
       expect(exitCode).toBe(1)

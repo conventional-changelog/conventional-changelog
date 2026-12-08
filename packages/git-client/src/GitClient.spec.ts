@@ -214,7 +214,7 @@ describe('git-client', () => {
           to: ''
         })
 
-        await expect(toArray(commitsStream)).rejects.toThrow()
+        await expect(toArray(commitsStream)).rejects.toThrow(/--max-count=1/)
       })
 
       it('should not let tags range become an option', async () => {
@@ -223,7 +223,7 @@ describe('git-client', () => {
           to: ''
         })
 
-        await expect(toArray(tagsStream)).rejects.toThrow()
+        await expect(toArray(tagsStream)).rejects.toThrow(/--max-count=1/)
       })
     })
   })

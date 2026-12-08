@@ -254,7 +254,7 @@ describe('conventional-changelog', () => {
       expect(exitCode).toBe(1)
     })
 
-    it('-k should work', async () => {
+    it('should read the package.json given by -k', async () => {
       const { stdout, exitCode } = await testTools.fork(CLI_PATH, [
         '-k',
         FIXTURE_PACKAGE_PATH,
@@ -265,7 +265,7 @@ describe('conventional-changelog', () => {
       expect(exitCode).toBe(0)
     })
 
-    it('--context should work with relative path', async () => {
+    it('should use the context from --context with a relative path', async () => {
       const context = path.relative(testTools.cwd, FIXTURE_CONTEXT_PATH)
       const config = path.relative(testTools.cwd, FIXTURE_CONFIG_PATH)
       const { stdout } = await testTools.fork(
@@ -282,7 +282,7 @@ describe('conventional-changelog', () => {
       expect(stdout).toBe('unicorn template\n')
     })
 
-    it('--context should work with absolute path', async () => {
+    it('should use the context from --context with an absolute path', async () => {
       const { stdout } = await testTools.fork(
         CLI_PATH,
         [
@@ -297,7 +297,7 @@ describe('conventional-changelog', () => {
       expect(stdout).toBe('unicorn template\n')
     })
 
-    it('--config should work with a return promise', async () => {
+    it('should use the config from --config when it exports a promise', async () => {
       const { stdout } = await testTools.fork(CLI_PATH, [
         '--config',
         FIXTURE_PROMISE_CONFIG_PATH,
@@ -307,7 +307,7 @@ describe('conventional-changelog', () => {
       expect(stdout).toBe('template\n')
     })
 
-    it('--config should work with relative path', async () => {
+    it('should use the config from --config with a relative path', async () => {
       const config = path.relative(testTools.cwd, FIXTURE_CONFIG_PATH)
       const { stdout } = await testTools.fork(CLI_PATH, [
         '--config',
@@ -318,7 +318,7 @@ describe('conventional-changelog', () => {
       expect(stdout).toBe('template\n')
     })
 
-    it('--config should work with absolute path', async () => {
+    it('should use the config from --config with an absolute path', async () => {
       const { stdout } = await testTools.fork(CLI_PATH, [
         '--config',
         FIXTURE_CONFIG_PATH,
@@ -328,7 +328,7 @@ describe('conventional-changelog', () => {
       expect(stdout).toBe('template\n')
     })
 
-    it('--preset should work', async () => {
+    it('should use the preset given by --preset', async () => {
       testTools.writeFileSync('angular', '')
       testTools.exec('git add --all && git commit -m"fix: fix it!"')
 
@@ -341,7 +341,7 @@ describe('conventional-changelog', () => {
       expect(stdout).toContain('Bug Fixes')
     })
 
-    it('--preset "conventionalcommits" should work', async () => {
+    it('should use the "conventionalcommits" preset given by --preset', async () => {
       testTools.writeFileSync('angular', '2')
       testTools.exec('git add --all && git commit -m"fix: fix it!"')
 
@@ -354,7 +354,7 @@ describe('conventional-changelog', () => {
       expect(stdout).toContain('Bug Fixes')
     })
 
-    it('--config should work with --preset', async () => {
+    it('should use the config from --config together with --preset', async () => {
       const { stdout } = await testTools.fork(
         CLI_PATH,
         [
