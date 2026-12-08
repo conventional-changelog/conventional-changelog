@@ -450,6 +450,8 @@ export class CommitParser {
 
       if (this.parseNotes()) {
         isBody = false
+        // The next line may be a note too
+        continue
       }
 
       if (!this.parseBodyAndFooter(isBody)) {
