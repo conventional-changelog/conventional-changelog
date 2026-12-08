@@ -95,7 +95,69 @@ export default defineConfig({
       editLink: {
         baseUrl: 'https://github.com/conventional-changelog/conventional-changelog/edit/master/website/'
       },
-      plugins: [llmsTxt(), viewTransitions()],
+      plugins: [
+        llmsTxt({
+          description: 'Conventional Changelog generates a CHANGELOG.md from git commits that follow Conventional Commits or the Angular convention, and recommends the next semver bump. It is a family of Node.js packages with command-line tools and a JavaScript API.',
+          details: [
+            '- For most projects `conventional-changelog` with a preset is enough: `conventional-changelog -p conventionalcommits` prepends a section for the commits since the last semver tag to `CHANGELOG.md`, and `-r 0` regenerates the whole file from the history.',
+            '- A preset encodes a commit convention: `conventional-changelog-conventionalcommits` for Conventional Commits and `conventional-changelog-angular` for the Angular convention. `standard-changelog` is `conventional-changelog` with the Angular preset built in.',
+            '- `conventional-recommended-bump` reads the commits since the last release and recommends a major, minor or patch bump.',
+            '- The tools are built from packages that work on their own: `conventional-commits-parser` parses commit messages into objects, `conventional-commits-filter` drops reverted commits, `conventional-changelog-writer` renders commits into a changelog, `@conventional-changelog/git-client` reads commits and semver tags from git, `conventional-changelog-preset-loader` loads presets by name, and `@conventional-changelog/template` holds the Markdown helpers of the templates.'
+          ].join('\n'),
+          // A set per way to use it: the tools that write a changelog, or the packages they are built from
+          customSets: [
+            {
+              label: 'Changelog tools',
+              description: 'generating a changelog and the next version with conventional-changelog, standard-changelog, conventional-recommended-bump and the presets',
+              paths: [
+                'getting-started',
+                'conventional-changelog/**',
+                'standard-changelog/**',
+                'version-bump/**',
+                'presets/**'
+              ]
+            },
+            {
+              label: 'Internal packages',
+              description: 'the parser, filter, writer, git client, preset loader and template helpers the tools are built from, for a pipeline of your own',
+              paths: [
+                'commits-parser/**',
+                'commits-filter/**',
+                'changelog-writer/**',
+                'git-client/**',
+                'preset-loader/**',
+                'template/**'
+              ]
+            }
+          ],
+          // The tools with their CLI first, then the packages in the order of the pipeline
+          promote: [
+            'index',
+            'getting-started',
+            'conventional-changelog',
+            'conventional-changelog/cli',
+            'conventional-changelog/**',
+            'presets/conventional-commits/**',
+            'presets/angular/**',
+            'standard-changelog',
+            'standard-changelog/cli',
+            'standard-changelog/**',
+            'version-bump',
+            'version-bump/cli',
+            'version-bump/**',
+            'commits-parser/**',
+            'commits-filter/**',
+            'changelog-writer/**',
+            'git-client/**',
+            'preset-loader/**',
+            'template/**'
+          ],
+          demote: ['getting-started/complete-guide', 'getting-started/agent-skills'],
+          // The abridged set keeps the reference: the complete guide teaches Conventional Commits in general
+          exclude: ['getting-started/complete-guide']
+        }),
+        viewTransitions()
+      ],
       sidebar: [
         {
           label: 'Getting Started',
