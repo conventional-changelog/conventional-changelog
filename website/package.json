@@ -23,15 +23,15 @@
     "lint": "oxlint"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.9",
-    "@astrojs/markdown-remark": "^7.3.0",
-    "@astrojs/starlight": "^0.42.0",
-    "astro": "^7.2.10",
-    "astro-vtbot": "^3.0.0",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.4.14",
+    "astro-vtbot": "^3.1.0",
     "starlight-llms-txt": "^0.12.0"
   },
   "devDependencies": {
-    "sharp": "^0.35.0",
-    "typescript": "^6.0.0"
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
   }
 }

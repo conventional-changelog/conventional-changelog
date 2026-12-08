@@ -53,8 +53,8 @@ export class TestTools {
     return fs.writeFileSync(path.resolve(this.cwd, file), content)
   }
 
-  readFileSync(file: string, options: Parameters<typeof fs.readFileSync>[1]) {
-    return fs.readFileSync(path.resolve(this.cwd, file), options)
+  readFileSync(file: string, encoding: BufferEncoding) {
+    return fs.readFileSync(path.resolve(this.cwd, file), encoding)
   }
 
   rmSync(target: string, options?: Parameters<typeof fs.rmSync>[1]) {

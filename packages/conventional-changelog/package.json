@@ -65,7 +65,7 @@
   },
   "dependencies": {
     "@conventional-changelog/git-client": "workspace:^",
-    "@simple-libs/hosted-git-info": "^2.0.0",
+    "@simple-libs/hosted-git-info": "^2.0.1",
     "@simple-libs/normalize-package-data": "^1.0.0",
     "argue-cli": "catalog:",
     "conventional-changelog-preset-loader": "workspace:^",
