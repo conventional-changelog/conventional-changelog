@@ -41,10 +41,31 @@ export function preamblePartial(context) {
   return strings(context.preamble)
 }
 
+function renderReferences(context, references, filter) {
+  const {
+    linkReferences,
+    issue
+  } = context
+
+  return each(
+    references?.filter(filter),
+    (commitReference) => {
+      if (linkReferences) {
+        return link(
+          reference(commitReference),
+          url(referenceRepositoryUrl(context, commitReference), issue, commitReference.issue)
+        )
+      }
+
+      return reference(commitReference)
+    },
+    ' '
+  )
+}
+
 export function commitPartial(context, commit) {
   const {
     linkReferences,
-    issue,
     commit: commitUrlPath
   } = context
   const {
@@ -61,19 +82,15 @@ export function commitPartial(context, commit) {
         ? `(${link(shortHash, url(repositoryUrl(context), commitUrlPath, hash))})`
         : shortHash
       : ''
-  const renderedReferences = each(
+  const closingReferences = renderReferences(
+    context,
     references,
-    (linkReference) => {
-      if (linkReferences) {
-        return link(
-          reference(linkReference),
-          url(referenceRepositoryUrl(context, linkReference), issue, linkReference.issue)
-        )
-      }
-
-      return reference(linkReference)
-    },
-    ' '
+    commitReference => commitReference.action
+  )
+  const otherReferences = renderReferences(
+    context,
+    references,
+    commitReference => !commitReference.action
   )
 
   return strings(
@@ -82,7 +99,8 @@ export function commitPartial(context, commit) {
       subject || header || '',
       commitLink
     ),
-    renderedReferences && `, closes ${renderedReferences}`
+    closingReferences && `, closes ${closingReferences}`,
+    otherReferences && `, references ${otherReferences}`
   )
 }
 
