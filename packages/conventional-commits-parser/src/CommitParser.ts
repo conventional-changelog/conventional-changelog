@@ -445,12 +445,11 @@ export class CommitParser {
     let isBody = true
 
     while (this.isLineAvailable()) {
-      if (this.parseMeta()) {
-        continue
-      }
+      this.parseMeta()
 
       if (this.parseNotes()) {
         isBody = false
+        // The next line may be a note too
         continue
       }
 
