@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.1.5](https://github.com/conventional-changelog/conventional-changelog/compare/conventional-commits-parser-v7.1.4...conventional-commits-parser-v7.1.5) (2026-12-08)
+
+### Bug Fixes
+
+* don't throw on a trailing field marker ([#1600](https://github.com/conventional-changelog/conventional-changelog/issues/1600)) ([ea2ece3](https://github.com/conventional-changelog/conventional-changelog/commit/ea2ece3e4b746b6865e5fc935248ce0f09c3c0a1))
+* parse notes immediately following a footer ([#1578](https://github.com/conventional-changelog/conventional-changelog/issues/1578)) ([e951151](https://github.com/conventional-changelog/conventional-changelog/commit/e95115168aa9665edd0e41408ff009c6ada00576))
+
 ## [7.1.4](https://github.com/conventional-changelog/conventional-changelog/compare/conventional-commits-parser-v7.1.3...conventional-commits-parser-v7.1.4) (2026-11-01)
 
 ### Bug Fixes
