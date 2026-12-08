@@ -17,5 +17,14 @@ export default defineConfig({
   ],
   env: {
     node: true
-  }
+  },
+  overrides: [
+    {
+      // The design of the social images: colors and sizes are data
+      files: ['src/pages/og/**'],
+      rules: {
+        'eslint/no-magic-numbers': 'off'
+      }
+    }
+  ]
 })
