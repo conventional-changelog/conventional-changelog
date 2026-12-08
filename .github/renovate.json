@@ -1,6 +1,7 @@
 {
   "extends": [
     "config:recommended",
-    ":preserveSemverRanges"
+    ":preserveSemverRanges",
+    "helpers:pinGitHubActionDigests"
   ]
 }
