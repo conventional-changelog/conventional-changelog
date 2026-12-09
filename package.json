@@ -46,7 +46,7 @@
     "@trigen/oxlint": "^12.0.0",
     "@trigen/oxlint-config": "^12.4.2",
     "@trigen/scripts": "^12.0.0",
-    "@types/node": "^24.19.4",
+    "@types/node": "^26.0.0",
     "@vitest/coverage-v8": "^5.1.2",
     "better-than-before": "^1.0.0",
     "clean-publish": "^7.1.0",
