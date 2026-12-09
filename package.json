@@ -53,7 +53,7 @@
     "commitizen": "^6.0.0",
     "conventional-changelog": "workspace:^",
     "del-cli": "^8.0.1",
-    "inquirer": "^12.11.1",
+    "inquirer": "^15.0.0",
     "nano-staged": "^1.0.2",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
