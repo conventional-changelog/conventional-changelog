@@ -401,8 +401,15 @@ export class CommitParser {
 
     const referencesSet = new Set<string>()
 
-    commit.references = commit.references.filter((reference) => {
-      const uid = `${reference.action} ${reference.raw}`.toLocaleLowerCase()
+    commit.references = commit.references.filter(({ action, owner, repository, prefix, issue }) => {
+      // The raw match also contains the text between consecutive references.
+      const uid = JSON.stringify([
+        action?.toLowerCase(),
+        owner?.toLowerCase(),
+        repository?.toLowerCase(),
+        this.options.issuePrefixesCaseSensitive ? prefix : prefix.toLowerCase(),
+        issue?.toLowerCase()
+      ])
       const ok = !referencesSet.has(uid)
 
       if (ok) {

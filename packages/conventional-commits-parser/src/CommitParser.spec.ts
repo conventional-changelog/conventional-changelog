@@ -500,6 +500,22 @@ describe('conventional-commits-parser', () => {
         ])
       })
 
+      it('should deduplicate references regardless of the text before them', () => {
+        const result = parser.parse(
+          'fix: handle #12\n\n'
+          + 'See #12 for details\n'
+          + 'Closes #12, #12, org/repo#12 and other/repo#12\n'
+          + 'closes org/repo#12'
+        )
+
+        expect(result.references.map(ref => ref.raw)).toEqual([
+          'fix: handle #12',
+          '#12',
+          ', org/repo#12',
+          ' and other/repo#12'
+        ])
+      })
+
       it('should parse slash in the header with default headerPattern option', () => {
         const commit = 'feat(hello/world): message'
         const result = parser.parse(commit)
@@ -1235,6 +1251,21 @@ describe('conventional-commits-parser', () => {
             prefix: 'GH-'
           }
         ])
+      })
+
+      it('should respect issuePrefixesCaseSensitive when deduplicating', () => {
+        const issuePrefixes = ['gh-', 'GH-']
+        const insensitive = new CommitParser({
+          issuePrefixes
+        })
+        const sensitive = new CommitParser({
+          issuePrefixes,
+          issuePrefixesCaseSensitive: true
+        })
+        const commit = 'feat: example\n\nCloses gh-12\nCloses GH-12'
+
+        expect(insensitive.parse(commit).references.map(ref => ref.prefix)).toEqual(['gh-'])
+        expect(sensitive.parse(commit).references.map(ref => ref.prefix)).toEqual(['gh-', 'GH-'])
       })
 
       it('should reference only numeric issues with a lookahead in the prefix', () => {
