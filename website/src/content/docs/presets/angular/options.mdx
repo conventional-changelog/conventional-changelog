@@ -10,7 +10,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components'
 
-The Angular preset is almost entirely fixed — its commit types, sections, breaking-change handling, and links can't be reconfigured. The only option is `ignoreCommits`. Pass it inline via [`loadPreset`](/conventional-changelog/api/#builder-methods) alongside the preset `name`:
+The Angular preset uses fixed commit types, sections, and breaking-change handling. Pass its options inline via [`loadPreset`](/conventional-changelog/api/#builder-methods) alongside the preset `name`:
 
 ```js
 import { ConventionalChangelog } from 'conventional-changelog'
@@ -36,6 +36,8 @@ generator.config(createPreset({ ignoreCommits: /^chore: release/ }))
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `ignoreCommits` | `RegExp` | | Skip commits whose message matches this pattern. |
+| `formatCommitUrl` | `(context, commit) => string` | Git host URL | Build the link on a commit hash. |
+| `formatCompareUrl` | `(context) => string` | Git host URL | Build the comparison link in the release heading. |
 
 ## `ignoreCommits`
 
@@ -47,6 +49,20 @@ createPreset({
 })
 ```
 
+## Custom link formats
+
+For a self-hosted Git service with different URL paths, override the commit and comparison links independently. The default URL is used for any formatter you omit. Issue links are unchanged.
+
+```js
+const repoUrl = 'https://bitbucket.example/projects/ACME/repos/app'
+
+generator.config(createPreset({
+  formatCommitUrl: (_context, commit) => `${repoUrl}/commits/${commit.hash}`,
+  formatCompareUrl: ({ currentTag, previousTag }) =>
+    `${repoUrl}/branches/compare/${encodeURIComponent(currentTag)}%0D${encodeURIComponent(previousTag)}`
+}))
+```
+
 <Aside title="Need to customize more?">
-  Types, sections, the breaking-change section, and link formats are hardcoded in this preset. For configurable commit types, scopes, and URLs, use the [Conventional Commits](/presets/conventional-commits/options/) preset instead.
+  For configurable commit types, scopes, or issue URLs, use the [Conventional Commits](/presets/conventional-commits/options/) preset instead.
 </Aside>

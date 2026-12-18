@@ -293,6 +293,28 @@ describe('conventional-changelog-angular', () => {
     expect(chunks.length).toBe(1)
   })
 
+  it('should use custom commit and comparison URLs', async () => {
+    preparing(6)
+
+    const repositoryUrl = 'https://bitbucket.example/projects/ACME/repos/app'
+    const hash = testTools.exec('git rev-parse HEAD').trim()
+    const log = new ConventionalChangelog(testTools.cwd)
+      .readPackage(path.join(__dirname, 'fixtures/_unknown-host.json'))
+      .context({
+        previousTag: 'v1.0.0',
+        currentTag: 'v2.0.0'
+      })
+      .config(preset({
+        formatCommitUrl: (_context, commit) => `${repositoryUrl}/commits/${commit.hash}`,
+        formatCompareUrl: context => `${repositoryUrl}/branches/compare/${context.currentTag}%0D${context.previousTag}`
+      }))
+      .write()
+    const [changelog] = await toArray(log)
+
+    expect(changelog).toContain(`[2.0.0](${repositoryUrl}/branches/compare/v2.0.0%0Dv1.0.0)`)
+    expect(changelog).toContain(`[${hash.slice(0, 7)}](${repositoryUrl}/commits/${hash})`)
+  })
+
   it('should work specifying where to find a package.json using conventional-changelog', async () => {
     preparing(7)
 

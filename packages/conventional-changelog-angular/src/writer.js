@@ -35,13 +35,13 @@ function compareNotes(a, b) {
     || (a.text || '').localeCompare(b.text || '')
 }
 
-export function createWriterOpts() {
+export function createWriterOpts(config) {
   return {
     ...createLegacyWriterGuard('conventional-changelog-angular'),
     template,
-    headerPartial,
+    headerPartial: context => headerPartial(context, config?.formatCompareUrl),
     preamblePartial,
-    commitPartial,
+    commitPartial: (context, commit) => commitPartial(context, commit, config?.formatCommitUrl),
     footerPartial,
     transform: (commit, context) => {
       let discard = true
