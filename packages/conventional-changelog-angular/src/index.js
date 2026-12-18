@@ -9,7 +9,7 @@ export default function createPreset(config) {
       merges: false
     },
     parser: createParserOpts(),
-    writer: createWriterOpts(),
+    writer: createWriterOpts(config),
     whatBump
   }
 }

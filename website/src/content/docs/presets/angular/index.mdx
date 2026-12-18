@@ -13,7 +13,7 @@ import { Aside, Tabs, TabItem } from '@astrojs/starlight/components'
 The **Angular** preset teaches [`conventional-changelog`](/conventional-changelog/) how to read commits that follow the [Angular commit convention](https://github.com/angular/angular/blob/main/contributing-docs/commit-message-guidelines.md) and turn them into a changelog. It's the original conventional-changelog preset, with a fixed set of commit types and sections.
 
 <Aside title="Already using standard-changelog?">
-  [`standard-changelog`](/standard-changelog/) is `conventional-changelog` with this preset built in — there's nothing extra to install or configure. For customizable types, sections, and links, use the [Conventional Commits](/presets/conventional-commits/) preset instead.
+  [`standard-changelog`](/standard-changelog/) is `conventional-changelog` with this preset built in — there's nothing extra to install or configure. For customizable types, sections, and issue links, use the [Conventional Commits](/presets/conventional-commits/) preset instead.
 </Aside>
 
 ## Installation
@@ -84,7 +84,7 @@ const generator = new ConventionalChangelog()
   .loadPreset('angular')
 ```
 
-The only thing to configure is `ignoreCommits`; pass it as an object with the preset `name`, and `loadPreset` forwards it to the preset:
+Pass Angular preset options inline as an object with the preset `name`; `loadPreset` forwards them to the preset:
 
 ```js
 const generator = new ConventionalChangelog()

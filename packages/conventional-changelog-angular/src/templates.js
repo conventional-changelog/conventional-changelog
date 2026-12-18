@@ -15,7 +15,7 @@ import {
   words
 } from '@conventional-changelog/template'
 
-export function headerPartial(context) {
+export function headerPartial(context, formatCompareUrl = compareUrl) {
   const {
     isPatch,
     linkCompare,
@@ -24,7 +24,7 @@ export function headerPartial(context) {
     date
   } = context
   const versionText = linkCompare
-    ? link(version, compareUrl(context))
+    ? link(version, formatCompareUrl(context))
     : version
 
   return heading(
@@ -63,11 +63,12 @@ function renderReferences(context, references, filter) {
   )
 }
 
-export function commitPartial(context, commit) {
-  const {
-    linkReferences,
-    commit: commitUrlPath
-  } = context
+function defaultCommitUrl(context, commit) {
+  return url(repositoryUrl(context), context.commit, commit.hash)
+}
+
+export function commitPartial(context, commit, formatCommitUrl = defaultCommitUrl) {
+  const { linkReferences } = context
   const {
     scope,
     subject,
@@ -79,7 +80,7 @@ export function commitPartial(context, commit) {
   const commitLink =
     hash
       ? linkReferences
-        ? `(${link(shortHash, url(repositoryUrl(context), commitUrlPath, hash))})`
+        ? `(${link(shortHash, formatCommitUrl(context, commit))})`
         : shortHash
       : ''
   const closingReferences = renderReferences(
