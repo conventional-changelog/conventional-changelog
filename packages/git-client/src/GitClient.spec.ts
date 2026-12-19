@@ -28,6 +28,32 @@ describe('git-client', () => {
       testTools?.cleanup()
     })
 
+    it('should locate release file edits between tags with a literal path', async () => {
+      const tools = new TestTools()
+      const git = new GitClient(tools.cwd)
+
+      try {
+        tools.gitInit()
+        tools.writeFileSync('changes[1].md', '--old\nkeep\nend')
+        tools.exec('git add --all && git commit -m "initial" && git tag v1')
+        tools.writeFileSync('changes[1].md', '++new\nkeep\nend\nextra')
+        tools.writeFileSync('changes1.md', 'another file')
+        tools.exec('git add --all && git commit -m "update"')
+
+        await expect(git.getChangedLines('changes[1].md', 'v1')).resolves.toEqual({
+          added: [1, 3, 4],
+          removed: [1, 3]
+        })
+        await expect(git.getChangedLines('changes[1].md', 'v1', 'v1')).resolves.toEqual({
+          added: [],
+          removed: []
+        })
+        await expect(git.getChangedLines('.', 'v1')).rejects.toThrow('single changed file')
+      } finally {
+        tools.cleanup()
+      }
+    })
+
     describe('getRawCommits', () => {
       it('should get raw git commits', async () => {
         const commitsStream = client.getRawCommits()

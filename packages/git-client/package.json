@@ -61,6 +61,7 @@
     }
   },
   "dependencies": {
+    "@mattbusel/throng-review": "git+https://github.com/Mattbusel/throng.git#fd6da3d9f99a845a6fd16a3b29255f2c13b6d314",
     "@simple-libs/child-process-utils": "^2.0.0",
     "@simple-libs/stream-utils": "catalog:",
     "verkit": "catalog:"

@@ -56,6 +56,10 @@ await client.commit({ message: 'chore: release v1.0.0' })
 await client.tag({ name: 'v1.0.0' })
 await client.push('master')
 
+// Locate edits to the changelog since a release, for example to link to its new entries.
+// One-based line numbers refer to the target (added) and previous (removed) versions.
+const { added, removed } = await client.getChangedLines('CHANGELOG.md', 'v1.0.0', 'HEAD')
+
 // Conventional git client, which extends basic git client
 const conventionalClient = new ConventionalGitClient(process.cwd())
 

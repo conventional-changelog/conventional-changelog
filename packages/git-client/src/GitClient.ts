@@ -1,4 +1,5 @@
 import { spawn } from 'child_process'
+import { patchCoordinates } from '@mattbusel/throng-review/coordinates'
 import {
   firstFromStream,
   splitStream
@@ -174,6 +175,54 @@ export class GitClient {
    */
   async getLastTag(params?: GitLogTagsParams) {
     return firstFromStream(this.getTags(params))
+  }
+
+  /**
+   * Get changed text lines of a release file between two revisions.
+   * @param file - One literal file path relative to the client directory.
+   * @param from - Previous release tag or commit.
+   * @param to - Target revision.
+   * @returns One-based line numbers on the original and target sides.
+   */
+  async getChangedLines(file: string, from: string, to = 'HEAD') {
+    if (!file || !from || !to) {
+      throw new TypeError('Expected a file and two revisions')
+    }
+
+    const diff = await this.exec(
+      '--literal-pathspecs',
+      'diff',
+      '--no-color',
+      '--no-ext-diff',
+      '--no-textconv',
+      '--no-renames',
+      '--unified=0',
+      END_OF_OPTIONS,
+      from,
+      to,
+      '--',
+      file
+    )
+
+    if (diff.includes('\ndiff --git ')) {
+      throw new Error('Expected a single changed file')
+    }
+
+    const added: number[] = []
+    const removed: number[] = []
+
+    for (const row of patchCoordinates(diff)) {
+      if (row.type === 'added') {
+        added.push(row.newLine)
+      } else if (row.type === 'removed') {
+        removed.push(row.oldLine)
+      }
+    }
+
+    return {
+      added,
+      removed
+    }
   }
 
   /**
