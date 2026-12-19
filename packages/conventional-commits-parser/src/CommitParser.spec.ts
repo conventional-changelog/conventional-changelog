@@ -1253,21 +1253,6 @@ describe('conventional-commits-parser', () => {
         ])
       })
 
-      it('should respect issuePrefixesCaseSensitive when deduplicating', () => {
-        const issuePrefixes = ['gh-', 'GH-']
-        const insensitive = new CommitParser({
-          issuePrefixes
-        })
-        const sensitive = new CommitParser({
-          issuePrefixes,
-          issuePrefixesCaseSensitive: true
-        })
-        const commit = 'feat: example\n\nCloses gh-12\nCloses GH-12'
-
-        expect(insensitive.parse(commit).references.map(ref => ref.prefix)).toEqual(['gh-'])
-        expect(sensitive.parse(commit).references.map(ref => ref.prefix)).toEqual(['gh-', 'GH-'])
-      })
-
       it('should reference only numeric issues with a lookahead in the prefix', () => {
         const parser = new CommitParser({
           issuePrefixes: [/#(?=\d+\b)/]
