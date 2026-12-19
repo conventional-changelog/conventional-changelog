@@ -111,7 +111,7 @@ formatReferences('`#1`', context)
 | --- | --- |
 | `issuePrefixes` | Issue prefixes, strings or regexes. Strings are escaped. Prefixes are matched in the given order, so `['jira-', 'j']` — not the other way round. Without prefixes issue references are not formatted. |
 | `issuePattern` | Issue id pattern, `/[a-z0-9]+/` by default. |
-| `formatIssueUrl(context, reference)` | Issue URL. An empty result leaves the reference as is. |
+| `formatIssueUrl(context, reference)` | Issue URL. `reference` has `prefix`, `issue` and, for a reference like `owner/repo#1`, `owner` and `repository`. An empty result leaves the reference as is. |
 | `formatUserUrl(context, user)` | User URL. An empty result leaves the mention as is. |
 
 Regexes from the options are inlined into a single multiline regex, so their flags are ignored, `^` and `$` match line boundaries, and they should not contain capturing groups, backreferences or named groups.
@@ -124,6 +124,8 @@ const issues = []
 formatReferences('fix #1', context, issues)
 // issues: ['#1']
 ```
+
+`includesReference(context, issues, commitReference)` checks if a commit reference is among the collected ones. It tells apart the same issue numbers of different repositories.
 
 ## Default template and partials
 

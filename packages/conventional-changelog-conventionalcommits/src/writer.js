@@ -1,6 +1,7 @@
 import {
   createLegacyWriterGuard,
-  createReferencesFormatter
+  createReferencesFormatter,
+  includesReference
 } from '@conventional-changelog/template'
 import { DEFAULT_COMMIT_TYPES } from './constants.js'
 import {
@@ -90,7 +91,7 @@ export function createWriterOpts(config) {
       }
 
       // remove references that already appear in the subject
-      const references = commit.references.filter(reference => !issues.includes(reference.prefix + reference.issue))
+      const references = commit.references.filter(reference => !includesReference(context, issues, reference))
 
       return {
         notes,

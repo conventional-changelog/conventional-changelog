@@ -1,6 +1,7 @@
 import {
   createLegacyWriterGuard,
   createReferencesFormatter,
+  includesReference,
   noteTitle,
   referenceRepositoryUrl,
   url
@@ -93,7 +94,7 @@ export function createWriterOpts() {
       }
 
       // remove references that already appear in the subject
-      const references = commit.references.filter(reference => !issues.includes(reference.prefix + reference.issue))
+      const references = commit.references.filter(reference => !includesReference(context, issues, reference))
 
       return {
         notes,
