@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.4.2](https://github.com/conventional-changelog/conventional-changelog/compare/template-v1.4.1...template-v1.4.2) (2026-12-19)
+
+### Bug Fixes
+
+* keep cross-repository issue references ([#1604](https://github.com/conventional-changelog/conventional-changelog/issues/1604)) ([c2a35d6](https://github.com/conventional-changelog/conventional-changelog/commit/c2a35d62bd833d79707b231708eb02ff24bed5ed))
+
 ## [1.4.1](https://github.com/conventional-changelog/conventional-changelog/compare/template-v1.4.0...template-v1.4.1) (2026-11-01)
 
 ### Bug Fixes

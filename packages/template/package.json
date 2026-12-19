@@ -1,7 +1,7 @@
 {
   "name": "@conventional-changelog/template",
   "type": "module",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Template utilities for conventional changelog generation.",
   "author": {
     "name": "Dan Onoshko",
