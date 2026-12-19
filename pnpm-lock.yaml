@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@simple-libs/stream-utils':
-      specifier: ^2.0.0
-      version: 2.0.0
+      specifier: ^2.0.1
+      version: 2.0.1
     argue-cli:
       specifier: ^3.1.0
       version: 3.2.1
@@ -174,7 +174,7 @@ importers:
         version: link:../template
       '@simple-libs/stream-utils':
         specifier: 'catalog:'
-        version: 2.0.0
+        version: 2.0.1
       argue-cli:
         specifier: 'catalog:'
         version: 3.2.1
@@ -195,7 +195,7 @@ importers:
     dependencies:
       '@simple-libs/stream-utils':
         specifier: 'catalog:'
-        version: 2.0.0
+        version: 2.0.1
       argue-cli:
         specifier: 'catalog:'
         version: 3.2.1
@@ -233,7 +233,7 @@ importers:
         version: 2.0.0
       '@simple-libs/stream-utils':
         specifier: 'catalog:'
-        version: 2.0.0
+        version: 2.0.1
       verkit:
         specifier: 'catalog:'
         version: 0.5.0
@@ -1600,8 +1600,8 @@ packages:
     resolution: {integrity: sha512-KxXvfapcixpz6rVEB6HPjOUZT22yN6v0vI0urQSk1L8MlEWPDFCZkhw2xmkyoTGYeFw7tWTZd7e3lVzRZRN/EA==}
     engines: {node: '>=18'}
 
-  '@simple-libs/stream-utils@2.0.0':
-    resolution: {integrity: sha512-fCTuZK4QBa+39Oz9l4OGfJfz+GpwCp3AqO7Zch3to99xHPgstVsRFpeQ8LNd2o1Gv8raL2mCFwiaHh7bFSp5DQ==}
+  '@simple-libs/stream-utils@2.0.1':
+    resolution: {integrity: sha512-9UmAXNphfTtCuaecuE3TSfLxRL2v5Tc2N9DrAtGP0Zr/y6z3m3F/LytrO+8OvuxgV+W0vMrp2y7cOQEHmJAq3g==}
     engines: {node: '>=22'}
 
   '@sindresorhus/merge-streams@4.0.0':
@@ -4602,7 +4602,7 @@ snapshots:
   '@conventional-changelog/git-client@3.2.0(conventional-commits-filter@6.0.1)(conventional-commits-parser@7.1.4)':
     dependencies:
       '@simple-libs/child-process-utils': 2.0.0
-      '@simple-libs/stream-utils': 2.0.0
+      '@simple-libs/stream-utils': 2.0.1
       verkit: 0.5.0
     optionalDependencies:
       conventional-commits-filter: 6.0.1
@@ -5328,7 +5328,7 @@ snapshots:
 
   '@simple-libs/child-process-utils@2.0.0':
     dependencies:
-      '@simple-libs/stream-utils': 2.0.0
+      '@simple-libs/stream-utils': 2.0.1
 
   '@simple-libs/hosted-git-info@2.0.1': {}
 
@@ -5339,7 +5339,7 @@ snapshots:
 
   '@simple-libs/stream-utils@1.2.0': {}
 
-  '@simple-libs/stream-utils@2.0.0': {}
+  '@simple-libs/stream-utils@2.0.1': {}
 
   '@sindresorhus/merge-streams@4.0.0': {}
 
@@ -5367,7 +5367,7 @@ snapshots:
   '@trigen/scripts@12.0.0':
     dependencies:
       '@simple-libs/child-process-utils': 2.0.0
-      '@simple-libs/stream-utils': 2.0.0
+      '@simple-libs/stream-utils': 2.0.1
       argue-cli: 3.2.1
       p-limit: 7.3.3
 
@@ -5907,7 +5907,7 @@ snapshots:
 
   conventional-commits-parser@7.1.4:
     dependencies:
-      '@simple-libs/stream-utils': 2.0.0
+      '@simple-libs/stream-utils': 2.0.1
       argue-cli: 3.2.1
 
   cookie-es@1.2.3: {}
