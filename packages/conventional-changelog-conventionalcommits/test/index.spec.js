@@ -126,6 +126,35 @@ tearsWithJoy(() => {
 })
 
 describe('conventional-changelog-conventionalcommits', () => {
+  it('should keep a cross-repository reference with the same issue number as the subject', async () => {
+    const repo = new TestTools()
+
+    try {
+      repo.gitInit()
+      repo.gitCommit([
+        'fix: address #42',
+        'Closes #42, example/app#42, other/app#42, other/project#42'
+      ])
+
+      const [log] = await toArray(new ConventionalChangelog(repo.cwd)
+        .context({
+          host: 'https://github.com',
+          owner: 'example',
+          repository: 'app'
+        })
+        .config(preset())
+        .write())
+
+      expect(log).toContain('address [#42](https://github.com/example/app/issues/42)')
+      expect(log).toContain(
+        ', closes [other/app#42](https://github.com/other/app/issues/42)'
+        + ' [other/project#42](https://github.com/other/project/issues/42)'
+      )
+    } finally {
+      repo.cleanup()
+    }
+  })
+
   afterAll(() => {
     testTools?.cleanup()
   })

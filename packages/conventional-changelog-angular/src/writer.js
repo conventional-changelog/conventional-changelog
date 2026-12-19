@@ -92,8 +92,9 @@ export function createWriterOpts() {
         subject = formatReferences(subject, context, issues)
       }
 
-      // remove references that already appear in the subject
-      const references = commit.references.filter(reference => !issues.includes(reference.prefix + reference.issue))
+      const references = commit.references.filter(reference => (reference.owner && reference.owner !== context.owner)
+        || (reference.repository && reference.repository !== context.repository)
+        || !issues.includes(reference.prefix + reference.issue))
 
       return {
         notes,
