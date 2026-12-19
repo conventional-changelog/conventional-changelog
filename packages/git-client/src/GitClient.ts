@@ -21,6 +21,7 @@ import {
   toArray
 } from './utils.js'
 
+const TAG_PREFIX = 'tag: '
 const SCISSOR = '------------------------ >8 ------------------------'
 // Marks the end of the options, so a value which starts with a dash
 // is never parsed as a git option. Unlike `--` it works for revisions too.
@@ -142,10 +143,10 @@ export class GitClient {
       since,
       all
     } = params
-    const tagRegex = /tag:\s*(.+?)[,)]/gi
     const stdout = this.execStream(
       'log',
       '--decorate',
+      '--format=%D',
       '--no-color',
       '--date-order',
       all && '--all',
@@ -154,15 +155,15 @@ export class GitClient {
       [from, to].filter(Boolean).join('..'),
       ...path ? ['--', ...toArray(path)] : []
     )
-    let chunk: Buffer
-    let matches: IterableIterator<RegExpMatchArray>
-    let tag: string
+    let line: string
+    let ref: string
 
-    for await (chunk of stdout) {
-      matches = chunk.toString().trim().matchAll(tagRegex)
-
-      for ([, tag] of matches) {
-        yield tag
+    for await (line of splitStream(stdout, '\n')) {
+      // a ref name can have a comma, but not a space
+      for (ref of line.split(', ')) {
+        if (ref.startsWith(TAG_PREFIX)) {
+          yield ref.slice(TAG_PREFIX.length)
+        }
       }
     }
   }

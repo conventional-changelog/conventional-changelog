@@ -162,6 +162,18 @@ describe('git-client', () => {
         expect(tags).toMatchObject(expect.arrayContaining([expect.stringMatching(/^v\d+\.\d+\.\d+$/)]))
       })
 
+      it('should not get tags from commit messages', async () => {
+        testTools.gitCommit('docs: update the example (tag: v99.0.0)')
+
+        expect(await toArray(client.getTags())).not.toContain('v99.0.0')
+      })
+
+      it('should get tags with commas and parentheses in the name', async () => {
+        testTools.exec('git tag "build,x(64)" v18.0.0~1')
+
+        expect(await toArray(client.getTags())).toContain('build,x(64)')
+      })
+
       it('should honour `options.all`', async () => {
         testTools.exec('git checkout -b all-tags-branch')
         testTools.gitCommit('feat: commit for tag out of master history')
