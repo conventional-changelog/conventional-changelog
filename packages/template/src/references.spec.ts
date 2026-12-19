@@ -3,7 +3,11 @@ import {
   it,
   expect
 } from 'vitest'
-import { createReferencesFormatter } from './references.js'
+import {
+  type IssueReference,
+  createReferencesFormatter,
+  includesReference
+} from './references.js'
 
 const context = {} as any
 
@@ -34,6 +38,34 @@ describe('template', () => {
         format('see #1 and #2', context, references)
 
         expect(references).toEqual(['#1', '#2'])
+      })
+
+      it('should format and collect references to other repositories', () => {
+        const format = createFormatter({
+          formatIssueUrl: (_context: unknown, reference: IssueReference) => `https://host/${reference.owner}/${reference.repository}/${reference.issue}`
+        })
+        const references: string[] = []
+
+        expect(format('see org/repo#1 and group/subgroup/repo#2', context, references)).toBe(
+          'see [org/repo#1](https://host/org/repo/1) and [group/subgroup/repo#2](https://host/group/subgroup/repo/2)'
+        )
+        expect(references).toEqual(['org/repo#1', 'group/subgroup/repo#2'])
+      })
+
+      it('should format only the issue of a reference without an owner', () => {
+        const format = createFormatter()
+
+        expect(format('see repo#1', context)).toBe('see repo[#1](https://tracker/#1)')
+      })
+
+      it('should format a long word in a reasonable time', () => {
+        const format = createFormatter()
+        const startedAt = performance.now()
+
+        format('a'.repeat(100000), context)
+        format('a/'.repeat(50000), context)
+
+        expect(performance.now() - startedAt).toBeLessThan(1000)
       })
 
       it('should keep formatted Markdown segments as is', () => {
@@ -174,6 +206,44 @@ describe('template', () => {
         })
 
         expect(format('see #1a2b', context)).toBe('see [#1](https://tracker/#1)a2b')
+      })
+    })
+
+    describe('includesReference', () => {
+      const repositoryContext = {
+        owner: 'org',
+        repository: 'repo'
+      } as any
+
+      function createReference(owner: string | null, repository: string | null) {
+        return {
+          raw: '',
+          action: null,
+          owner,
+          repository,
+          prefix: '#',
+          issue: '1'
+        }
+      }
+
+      it('should find a reference to the same repository', () => {
+        expect(includesReference(repositoryContext, ['#1'], createReference(null, null))).toBe(true)
+        expect(includesReference(repositoryContext, ['#1'], createReference('Org', 'Repo'))).toBe(true)
+        expect(includesReference(repositoryContext, ['org/repo#1'], createReference(null, null))).toBe(true)
+        expect(includesReference(repositoryContext, ['other/repo#1'], createReference('other', 'repo'))).toBe(true)
+      })
+
+      it('should not find a reference to another repository', () => {
+        expect(includesReference(repositoryContext, ['#1'], createReference('other', 'repo'))).toBe(false)
+        expect(includesReference(repositoryContext, ['other/repo#1'], createReference(null, null))).toBe(false)
+      })
+
+      it('should not find a reference to another issue', () => {
+        expect(includesReference(repositoryContext, ['#12', '#2'], createReference(null, null))).toBe(false)
+      })
+
+      it('should ignore a repository without an owner', () => {
+        expect(includesReference(repositoryContext, ['#1'], createReference(null, 'other'))).toBe(true)
       })
     })
   })

@@ -118,6 +118,10 @@ setups([
     testTools.gitCommit(['fix(api): patch a hole', 'SECURITY: fixed an XSS in the renderer'])
     testTools.gitCommit(['fix(api): patch another hole', 'Security: fixed a prototype pollution'])
     testTools.gitCommit(['feat(api)!: remove the legacy client', 'SECURITY: dropped the vulnerable dependency'])
+  },
+  () => {
+    testTools.gitCommit(['fix: address #42', 'Closes #42, Conventional-Changelog/conventional-changelog#42, other/project#42'])
+    testTools.gitCommit(['fix: adopt other/project#43', 'Closes #43, other/project#43'])
   }
 ])
 
@@ -126,35 +130,6 @@ tearsWithJoy(() => {
 })
 
 describe('conventional-changelog-conventionalcommits', () => {
-  it('should keep a cross-repository reference with the same issue number as the subject', async () => {
-    const repo = new TestTools()
-
-    try {
-      repo.gitInit()
-      repo.gitCommit([
-        'fix: address #42',
-        'Closes #42, example/app#42, other/app#42, other/project#42'
-      ])
-
-      const [log] = await toArray(new ConventionalChangelog(repo.cwd)
-        .context({
-          host: 'https://github.com',
-          owner: 'example',
-          repository: 'app'
-        })
-        .config(preset())
-        .write())
-
-      expect(log).toContain('address [#42](https://github.com/example/app/issues/42)')
-      expect(log).toContain(
-        ', closes [other/app#42](https://github.com/other/app/issues/42)'
-        + ' [other/project#42](https://github.com/other/project/issues/42)'
-      )
-    } finally {
-      repo.cleanup()
-    }
-  })
-
   afterAll(() => {
     testTools?.cleanup()
   })
@@ -506,6 +481,32 @@ describe('conventional-changelog-conventionalcommits', () => {
 
     expect(chunks[0]).toContain('[#88](https://github.com/conventional-changelog/conventional-changelog/issues/88)')
     expect(chunks[0]).not.toContain('closes [#88](https://github.com/conventional-changelog/conventional-changelog/issues/88)')
+  })
+
+  it('should keep an issue of another repository with the same number as in the subject', async () => {
+    preparing(16)
+
+    const log = new ConventionalChangelog(testTools.cwd)
+      .readPackage()
+      .config(preset())
+      .write()
+    const chunks = await toArray(log)
+
+    expect(chunks[0]).toContain('address [#42](https://github.com/conventional-changelog/conventional-changelog/issues/42)')
+    expect(chunks[0]).toContain(')), closes [other/project#42](https://github.com/other/project/issues/42)\n')
+  })
+
+  it('should link an issue of another repository in the subject and not repeat it', async () => {
+    preparing(16)
+
+    const log = new ConventionalChangelog(testTools.cwd)
+      .readPackage()
+      .config(preset())
+      .write()
+    const chunks = await toArray(log)
+
+    expect(chunks[0]).toContain('adopt [other/project#43](https://github.com/other/project/issues/43)')
+    expect(chunks[0]).toContain(')), closes [#43](https://github.com/conventional-changelog/conventional-changelog/issues/43)\n')
   })
 
   it('should replace @user with configured formatUserUrl', async () => {

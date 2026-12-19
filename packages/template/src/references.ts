@@ -1,5 +1,6 @@
 import type {
   CommitKnownProps,
+  CommitReference,
   FinalTemplateContext
 } from './types/index.js'
 import { link } from './elements.js'
@@ -26,8 +27,19 @@ const protectedSegments = [
 ]
 const userMention = /\B@(?<user>[a-z0-9](?:-?[a-z0-9/]){0,38})/
 const defaultIssuePattern = /[a-z0-9]+/
+// as in the parser, the owner is the part before the first slash;
+// starts only at the beginning of a word, so a long word is scanned once
+const issueRepository = /(?<![\w./-])(?<owner>[\w.-]+)\/(?<repository>[\w./-]+)/
 
 export interface IssueReference {
+  /**
+   * Repository owner. EG: In `owner/repo#123` `owner` is the owner.
+   */
+  owner?: string
+  /**
+   * Repository name. EG: In `owner/repo#123` `repo` is the repository.
+   */
+  repository?: string
   /**
    * Issue prefix. EG: In `gh-123` `gh-` is the prefix.
    */
@@ -79,7 +91,7 @@ function escapeRegExp(string: string) {
  * outside of the protected Markdown segments.
  * @param issuePrefixes
  * @param issuePattern
- * @returns Regex with `prefix`, `issue` and `user` groups.
+ * @returns Regex with `owner`, `repository`, `prefix`, `issue` and `user` groups.
  */
 function referencesRegex(
   issuePrefixes: (string | RegExp)[] = [],
@@ -91,7 +103,7 @@ function referencesRegex(
   const patterns = [
     ...protectedSegments.map(segment => segment.source),
     // without prefixes every word would be matched as an issue reference
-    prefixes && `(?<prefix>${prefixes})(?<issue>${issuePattern.source})`,
+    prefixes && `(?:${issueRepository.source})?(?<prefix>${prefixes})(?<issue>${issuePattern.source})`,
     userMention.source
   ]
 
@@ -114,6 +126,8 @@ export function createReferencesFormatter<Commit extends CommitKnownProps = Comm
 
   return (text, context, references) => text.replace(regex, (match, ...args) => {
     const {
+      owner,
+      repository,
       prefix,
       issue,
       user
@@ -121,6 +135,8 @@ export function createReferencesFormatter<Commit extends CommitKnownProps = Comm
 
     if (issue) {
       const issueUrl = options.formatIssueUrl(context, {
+        owner,
+        repository,
         prefix: prefix as string,
         issue
       })
@@ -150,5 +166,38 @@ export function createReferencesFormatter<Commit extends CommitKnownProps = Comm
     }
 
     return match
+  })
+}
+
+/**
+ * Checks if a commit reference is among the references collected by a formatter.
+ * References to the same issue number in different repositories are different.
+ * @param context - Template context.
+ * @param references - References collected by a formatter.
+ * @param commitReference - Commit reference to look for.
+ * @returns Is the commit reference among the collected ones.
+ */
+export function includesReference<Commit extends CommitKnownProps = CommitKnownProps>(
+  context: FinalTemplateContext<Commit>,
+  references: string[],
+  {
+    owner,
+    repository,
+    prefix,
+    issue
+  }: CommitReference
+) {
+  const contextRepository = `${context.owner}/${context.repository}`.toLowerCase()
+  // without an owner there is no way to tell another repository
+  const referenceRepository = owner
+    ? `${owner}/${repository}`.toLowerCase()
+    : contextRepository
+  const label = `${prefix}${issue}`.toLowerCase()
+
+  return references.some((reference) => {
+    const text = reference.toLowerCase()
+
+    return text === `${referenceRepository}${label}`
+      || (referenceRepository === contextRepository && text === label)
   })
 }
