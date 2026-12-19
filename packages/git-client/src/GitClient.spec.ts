@@ -162,6 +162,38 @@ describe('git-client', () => {
         expect(tags).toMatchObject(expect.arrayContaining([expect.stringMatching(/^v\d+\.\d+\.\d+$/)]))
       })
 
+      it('should read complete tag names from decorations only', async () => {
+        const repo = new TestTools()
+        const git = new GitClient(repo.cwd)
+        const name = 'build,café(x64)'
+
+        try {
+          repo.gitInit()
+          repo.gitCommit('feat: publish the first build')
+          await git.tag({
+            name
+          })
+          repo.gitCommit('docs: update the example image (tag: v99.0.0)')
+
+          expect(await toArray(git.getTags())).toEqual([name])
+
+          // A chunk boundary can fall inside a multibyte character.
+          const execStream = git.execStream.bind(git)
+
+          git.execStream = async function* splitOutput(...args) {
+            for await (const chunk of execStream(...args)) {
+              for (let i = 0; i < chunk.length; i++) {
+                yield chunk.subarray(i, i + 1)
+              }
+            }
+          }
+
+          expect(await toArray(git.getTags())).toEqual([name])
+        } finally {
+          repo.cleanup()
+        }
+      })
+
       it('should honour `options.all`', async () => {
         testTools.exec('git checkout -b all-tags-branch')
         testTools.gitCommit('feat: commit for tag out of master history')

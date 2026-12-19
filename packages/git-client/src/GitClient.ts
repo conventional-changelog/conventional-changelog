@@ -1,4 +1,5 @@
 import { spawn } from 'child_process'
+import { Readable } from 'stream'
 import {
   firstFromStream,
   splitStream
@@ -142,10 +143,11 @@ export class GitClient {
       since,
       all
     } = params
-    const tagRegex = /tag:\s*(.+?)[,)]/gi
+    const tagPrefix = 'tag: '
     const stdout = this.execStream(
       'log',
       '--decorate',
+      '--format=%D',
       '--no-color',
       '--date-order',
       all && '--all',
@@ -154,15 +156,16 @@ export class GitClient {
       [from, to].filter(Boolean).join('..'),
       ...path ? ['--', ...toArray(path)] : []
     )
-    let chunk: Buffer
-    let matches: IterableIterator<RegExpMatchArray>
-    let tag: string
+    const decorations = splitStream(Readable.from(stdout).setEncoding('utf8'), '\n')
+    let line: string
+    let ref: string
 
-    for await (chunk of stdout) {
-      matches = chunk.toString().trim().matchAll(tagRegex)
-
-      for ([, tag] of matches) {
-        yield tag
+    for await (line of decorations) {
+      // Git separates decorations with a comma and a space. A comma alone can be part of a tag.
+      for (ref of line.split(', ')) {
+        if (ref.startsWith(tagPrefix)) {
+          yield ref.slice(tagPrefix.length)
+        }
       }
     }
   }
