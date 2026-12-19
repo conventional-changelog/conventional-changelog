@@ -401,8 +401,9 @@ export class CommitParser {
 
     const referencesSet = new Set<string>()
 
-    commit.references = commit.references.filter((reference) => {
-      const uid = `${reference.action} ${reference.raw}`.toLocaleLowerCase()
+    commit.references = commit.references.filter(({ action, owner, repository, prefix, issue }) => {
+      // `raw` is not used here: it also has the text before the reference
+      const uid = `${action || ''} ${owner || ''}/${repository || ''}${prefix}${issue}`.toLowerCase()
       const ok = !referencesSet.has(uid)
 
       if (ok) {
