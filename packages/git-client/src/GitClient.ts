@@ -1,5 +1,4 @@
 import { spawn } from 'child_process'
-import { Readable } from 'stream'
 import {
   firstFromStream,
   splitStream
@@ -22,6 +21,7 @@ import {
   toArray
 } from './utils.js'
 
+const TAG_PREFIX = 'tag: '
 const SCISSOR = '------------------------ >8 ------------------------'
 // Marks the end of the options, so a value which starts with a dash
 // is never parsed as a git option. Unlike `--` it works for revisions too.
@@ -143,7 +143,6 @@ export class GitClient {
       since,
       all
     } = params
-    const tagPrefix = 'tag: '
     const stdout = this.execStream(
       'log',
       '--decorate',
@@ -156,15 +155,14 @@ export class GitClient {
       [from, to].filter(Boolean).join('..'),
       ...path ? ['--', ...toArray(path)] : []
     )
-    const decorations = splitStream(Readable.from(stdout).setEncoding('utf8'), '\n')
     let line: string
     let ref: string
 
-    for await (line of decorations) {
-      // Git separates decorations with a comma and a space. A comma alone can be part of a tag.
+    for await (line of splitStream(stdout, '\n')) {
+      // a ref name can have a comma, but not a space
       for (ref of line.split(', ')) {
-        if (ref.startsWith(tagPrefix)) {
-          yield ref.slice(tagPrefix.length)
+        if (ref.startsWith(TAG_PREFIX)) {
+          yield ref.slice(TAG_PREFIX.length)
         }
       }
     }

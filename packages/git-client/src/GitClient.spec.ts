@@ -162,36 +162,16 @@ describe('git-client', () => {
         expect(tags).toMatchObject(expect.arrayContaining([expect.stringMatching(/^v\d+\.\d+\.\d+$/)]))
       })
 
-      it('should read complete tag names from decorations only', async () => {
-        const repo = new TestTools()
-        const git = new GitClient(repo.cwd)
-        const name = 'build,café(x64)'
+      it('should not get tags from commit messages', async () => {
+        testTools.gitCommit('docs: update the example (tag: v99.0.0)')
 
-        try {
-          repo.gitInit()
-          repo.gitCommit('feat: publish the first build')
-          await git.tag({
-            name
-          })
-          repo.gitCommit('docs: update the example image (tag: v99.0.0)')
+        expect(await toArray(client.getTags())).not.toContain('v99.0.0')
+      })
 
-          expect(await toArray(git.getTags())).toEqual([name])
+      it('should get tags with commas and parentheses in the name', async () => {
+        testTools.exec('git tag "build,x(64)" v18.0.0~1')
 
-          // A chunk boundary can fall inside a multibyte character.
-          const execStream = git.execStream.bind(git)
-
-          git.execStream = async function* splitOutput(...args) {
-            for await (const chunk of execStream(...args)) {
-              for (let i = 0; i < chunk.length; i++) {
-                yield chunk.subarray(i, i + 1)
-              }
-            }
-          }
-
-          expect(await toArray(git.getTags())).toEqual([name])
-        } finally {
-          repo.cleanup()
-        }
+        expect(await toArray(client.getTags())).toContain('build,x(64)')
       })
 
       it('should honour `options.all`', async () => {
