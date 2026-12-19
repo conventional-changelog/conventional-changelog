@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.2.1](https://github.com/conventional-changelog/conventional-changelog/compare/git-client-v3.2.0...git-client-v3.2.1) (2026-12-19)
+
+### Bug Fixes
+
+* read tags from git decorations only ([#1609](https://github.com/conventional-changelog/conventional-changelog/issues/1609)) ([9b7a30a](https://github.com/conventional-changelog/conventional-changelog/commit/9b7a30af4cf7ea0489c16df00ab2ec5b8252954e))
+
 ## [3.2.0](https://github.com/conventional-changelog/conventional-changelog/compare/git-client-v3.1.2...git-client-v3.2.0) (2026-10-05)
 
 ### Features
