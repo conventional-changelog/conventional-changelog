@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.1.6](https://github.com/conventional-changelog/conventional-changelog/compare/conventional-commits-parser-v7.1.5...conventional-commits-parser-v7.1.6) (2026-12-19)
+
+### Bug Fixes
+
+* deduplicate references by their parsed fields ([#1602](https://github.com/conventional-changelog/conventional-changelog/issues/1602)) ([beff21a](https://github.com/conventional-changelog/conventional-changelog/commit/beff21a86f1642bf7e21aa24b620d02d59cda0c8))
+
 ## [7.1.5](https://github.com/conventional-changelog/conventional-changelog/compare/conventional-commits-parser-v7.1.4...conventional-commits-parser-v7.1.5) (2026-12-08)
 
 ### Bug Fixes
