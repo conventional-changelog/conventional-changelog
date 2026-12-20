@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [9.4.3](https://github.com/conventional-changelog/conventional-changelog/compare/conventional-changelog-angular-v9.4.2...conventional-changelog-angular-v9.4.3) (2026-12-20)
+
+### Bug Fixes
+
+* parse hyphenated and non-ASCII commit types ([#1611](https://github.com/conventional-changelog/conventional-changelog/issues/1611)) ([07e5b56](https://github.com/conventional-changelog/conventional-changelog/commit/07e5b564e8dabe2f574d357bd18cc7d69bc3c9af))
+
 ## [9.4.2](https://github.com/conventional-changelog/conventional-changelog/compare/conventional-changelog-angular-v9.4.1...conventional-changelog-angular-v9.4.2) (2026-12-19)
 
 ### Bug Fixes
