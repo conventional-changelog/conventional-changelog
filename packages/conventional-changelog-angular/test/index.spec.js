@@ -86,6 +86,10 @@ setups([
   () => {
     testTools.gitCommit(['fix: address #42', 'Closes #42, Conventional-Changelog/conventional-changelog#42, other/project#42'])
     testTools.gitCommit(['fix: adopt other/project#43', 'Closes #43, other/project#43'])
+  },
+  () => {
+    testTools.gitCommit(['dashed-type(api): support a hyphen in a type', 'BREAKING CHANGE: The Change is huge.'])
+    testTools.gitCommit(['集成: support any alphabet in a type', 'BREAKING CHANGE: The Change is huge.'])
   }
 ])
 
@@ -288,6 +292,19 @@ describe('conventional-changelog-angular', () => {
     expect(chunks[0]).toContain('Tests')
 
     expect(chunks.length).toBe(1)
+  })
+
+  it('should support types with hyphens and non-ASCII characters', async () => {
+    preparing(14)
+
+    const log = new ConventionalChangelog(testTools.cwd)
+      .readPackage()
+      .config(preset())
+      .write()
+    const chunks = await toArray(log)
+
+    expect(chunks[0]).toContain('### dashed-type\n\n* **api:** support a hyphen in a type')
+    expect(chunks[0]).toContain('### 集成\n\n* support any alphabet in a type')
   })
 
   it('should work if there is a semver tag', async () => {

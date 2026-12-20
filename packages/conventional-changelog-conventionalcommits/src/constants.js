@@ -1,4 +1,4 @@
-export const BREAKING_HEADER_PATTERN = /^(\w*)(?:\((.*)\))?!: (.*)$/
+export const BREAKING_HEADER_PATTERN = /^([^\s:()!]*)(?:\((.*)\))?!: (.*)$/
 
 export const DEFAULT_COMMIT_TYPES = Object.freeze([
   {
