@@ -3,7 +3,7 @@ import { BREAKING_HEADER_PATTERN } from './constants.js'
 
 export function createParserOpts(config) {
   return {
-    headerPattern: /^(\w*)(?:\((.*)\))?!?: (.*)$/,
+    headerPattern: /^([^\s:()!]*)(?:\((.*)\))?!?: (.*)$/,
     breakingHeaderPattern: BREAKING_HEADER_PATTERN,
     headerCorrespondence: [
       'type',

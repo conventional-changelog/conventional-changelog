@@ -94,6 +94,12 @@ tearsWithJoy(() => {
 })
 
 describe('conventional-changelog-angular', () => {
+  it.each(['dashed-type', '集成'])('should parse the custom commit type %s', (type) => {
+    const { parser } = preset()
+
+    expect(`${type}(api): some change`.match(parser.headerPattern)?.slice(1)).toEqual([type, 'api', 'some change'])
+  })
+
   afterAll(() => {
     testTools?.cleanup()
   })

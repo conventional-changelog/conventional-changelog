@@ -1,6 +1,6 @@
 export function createParserOpts() {
   return {
-    headerPattern: /^(\w*)(?:\((.*)\))?: (.*)$/,
+    headerPattern: /^([^\s:()!]*)(?:\((.*)\))?: (.*)$/,
     headerCorrespondence: [
       'type',
       'scope',

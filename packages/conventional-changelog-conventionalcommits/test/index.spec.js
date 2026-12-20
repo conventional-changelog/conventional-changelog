@@ -130,6 +130,14 @@ tearsWithJoy(() => {
 })
 
 describe('conventional-changelog-conventionalcommits', () => {
+  it.each(['dashed-type', '集成'])('should parse the custom commit type %s', (type) => {
+    const { parser } = preset()
+    const header = `${type}(api)!: some change`
+
+    expect(header.match(parser.headerPattern)?.slice(1)).toEqual([type, 'api', 'some change'])
+    expect(header.match(parser.breakingHeaderPattern)?.slice(1)).toEqual([type, 'api', 'some change'])
+  })
+
   afterAll(() => {
     testTools?.cleanup()
   })
