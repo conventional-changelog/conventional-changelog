@@ -122,6 +122,11 @@ setups([
   () => {
     testTools.gitCommit(['fix: address #42', 'Closes #42, Conventional-Changelog/conventional-changelog#42, other/project#42'])
     testTools.gitCommit(['fix: adopt other/project#43', 'Closes #43, other/project#43'])
+  },
+  () => {
+    testTools.gitCommit(['dashed-type(api): support a hyphen in a type'])
+    testTools.gitCommit(['集成: support any alphabet in a type'])
+    testTools.gitCommit(['dashed-type!: drop the old format'])
   }
 ])
 
@@ -130,14 +135,6 @@ tearsWithJoy(() => {
 })
 
 describe('conventional-changelog-conventionalcommits', () => {
-  it.each(['dashed-type', '集成'])('should parse the custom commit type %s', (type) => {
-    const { parser } = preset()
-    const header = `${type}(api)!: some change`
-
-    expect(header.match(parser.headerPattern)?.slice(1)).toEqual([type, 'api', 'some change'])
-    expect(header.match(parser.breakingHeaderPattern)?.slice(1)).toEqual([type, 'api', 'some change'])
-  })
-
   afterAll(() => {
     testTools?.cleanup()
   })
@@ -706,6 +703,43 @@ describe('conventional-changelog-conventionalcommits', () => {
     expect(chunks[0]).toContain('incredible new flag')
   })
 
+  it('should support custom types with hyphens and non-ASCII characters', async () => {
+    preparing(17)
+
+    const log = new ConventionalChangelog(testTools.cwd)
+      .readPackage()
+      .config(preset({
+        types: [
+          {
+            type: 'dashed-type',
+            section: 'Dashed'
+          },
+          {
+            type: '集成',
+            section: 'Integration'
+          }
+        ]
+      }))
+      .write()
+    const chunks = await toArray(log)
+
+    expect(chunks[0]).toContain('### Dashed')
+    expect(chunks[0]).toContain('* **api:** support a hyphen in a type')
+    expect(chunks[0]).toContain('### Integration\n\n* support any alphabet in a type')
+  })
+
+  it('should populate breaking change if ! is present after a type with a hyphen', async () => {
+    preparing(17)
+
+    const log = new ConventionalChangelog(testTools.cwd)
+      .readPackage()
+      .config(preset())
+      .write()
+    const chunks = await toArray(log)
+
+    expect(chunks[0]).toMatch(/### ⚠ BREAKING CHANGES\n\n(?:\* .*\n)*\* drop the old format\n/)
+  })
+
   it('should populate breaking change if ! is present', async () => {
     preparing(9)
 
@@ -826,6 +860,20 @@ describe('conventional-changelog-conventionalcommits', () => {
 
       expect(result.level).toBe(0)
       expect(result.reason).toBe('There is 1 BREAKING CHANGE and 0 features')
+    })
+
+    it('should bump major version for `!` after a type with a hyphen', () => {
+      const { whatBump } = preset()
+      const result = whatBump([
+        {
+          type: 'dashed-type',
+          header: 'dashed-type!: drop the old format',
+          subject: 'drop the old format',
+          notes: []
+        }
+      ])
+
+      expect(result.level).toBe(0)
     })
   })
 
