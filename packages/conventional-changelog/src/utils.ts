@@ -1,5 +1,5 @@
 import type { TemplateContext } from 'conventional-changelog-writer'
-import { isPrereleaseVersion } from '@conventional-changelog/git-client'
+import { isPrerelease } from 'verkit'
 import type {
   Logger,
   HostedGitInfo,
@@ -97,11 +97,22 @@ export function defaultCommitTransform(commit: Commit, params: Params) {
       ? formatDate!(committerDate)
       : committerDate
   }
+  // Preserve the first tag when there is no semver or the writer chooses its own boundaries.
+  let fallback: string | undefined
   const version = matchSemverTag(
     gitTags,
     versionRegex,
-    version => !(tags?.skipUnstable && isPrereleaseVersion(version))
-  )
+    (version) => {
+      const prerelease = isPrerelease(version)
+
+      if (prerelease === null) {
+        fallback ??= version
+        return Boolean(params.writer?.generateOn)
+      }
+
+      return !tags?.skipUnstable || !prerelease
+    }
+  ) ?? fallback
 
   if (version) {
     patch.version = version

@@ -164,6 +164,13 @@ setups([
     testTools.gitCommit('feat: promoted to stable commit')
     testTools.exec('git tag v9.0.0-rc.1')
     testTools.exec('git tag v9.0.0')
+  },
+  () => { // 23
+    testTools.gitCommit('feat: deployed feature')
+    testTools.exec('git tag deployed-to-staging-10.0.0')
+    testTools.exec('git tag 10.0.0')
+    testTools.gitCommit('feat: later feature')
+    testTools.exec('git tag 11.0.0')
   }
 ])
 
@@ -1084,6 +1091,25 @@ describe('conventional-changelog', () => {
       expect(changelog).toContain('# [9.0.0]')
       expect(changelog).toContain('compare/v8.0.0...v9.0.0')
       expect(changelog).toContain('promoted to stable commit')
+    })
+
+    it('should keep a release section when a deployment tag precedes the version tag', async () => {
+      preparing(23)
+
+      const log = new ConventionalChangelog(testTools.cwd)
+        .readPackage()
+        .loadPreset('angular')
+        .options({
+          releaseCount: 3,
+          outputUnreleased: false
+        })
+        .write()
+      const chunks = await toArray(log)
+
+      expect(chunks[0]).toContain('# [11.0.0]')
+      expect(chunks[0]).not.toContain('deployed feature')
+      expect(chunks[1]).toContain('# [10.0.0]')
+      expect(chunks[1]).toContain('deployed feature')
     })
 
     describe('finalizeContext', () => {
