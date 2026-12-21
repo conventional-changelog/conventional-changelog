@@ -49,7 +49,7 @@ function renderReferences(context, references, filter) {
 
       return reference(commitReference)
     },
-    ' '
+    ', '
   )
 }
 

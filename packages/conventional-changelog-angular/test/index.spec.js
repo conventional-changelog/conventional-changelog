@@ -141,7 +141,7 @@ describe('conventional-changelog-angular', () => {
     expect(chunks[0]).toContain('amazing new module')
     expect(chunks[0]).toContain('**compile:** avoid a bug')
     expect(chunks[0]).toContain('make it faster')
-    expect(chunks[0]).toContain(', closes [#1](https://github.com/conventional-changelog/conventional-changelog/issues/1) [#2](https://github.com/conventional-changelog/conventional-changelog/issues/2)')
+    expect(chunks[0]).toContain(', closes [#1](https://github.com/conventional-changelog/conventional-changelog/issues/1), [#2](https://github.com/conventional-changelog/conventional-changelog/issues/2)')
     expect(chunks[0]).toContain('New build system.')
     expect(chunks[0]).toContain('Not backward compatible.')
     expect(chunks[0]).toContain('**compile:** The Change is huge.')
@@ -178,8 +178,8 @@ describe('conventional-changelog-angular', () => {
     const [changelog] = await toArray(log)
     const issuesUrl = 'https://github.com/conventional-changelog/conventional-changelog/issues'
     const mixed = linkReferences
-      ? `, closes [#1](${issuesUrl}/1) [#2](${issuesUrl}/2), references [other/project#3](https://github.com/other/project/issues/3)`
-      : ', closes #1 #2, references other/project#3'
+      ? `, closes [#1](${issuesUrl}/1), [#2](${issuesUrl}/2), references [other/project#3](https://github.com/other/project/issues/3)`
+      : ', closes #1, #2, references other/project#3'
     const bare = linkReferences
       ? `, references [#4](${issuesUrl}/4)`
       : ', references #4'
