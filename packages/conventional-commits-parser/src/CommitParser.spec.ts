@@ -549,6 +549,28 @@ describe('conventional-commits-parser', () => {
         expect(performance.now() - startedAt).toBeLessThan(1000)
       })
 
+      it('should not find references or footers if `issuePrefixes` is empty', () => {
+        const message = 'feat: add thing\n\nSome body text. See v2 and abc123.\n\nReviewed by bob\nCloses #12'
+        const parser = new CommitParser({
+          issuePrefixes: []
+        })
+        const commit = parser.parse(message)
+
+        expect(commit.references).toEqual([])
+        expect(commit.body).toBe('Some body text. See v2 and abc123.\n\nReviewed by bob\nCloses #12')
+        expect(commit.footer).toBe(null)
+      })
+
+      it('should not find notes if `noteKeywords` is empty', () => {
+        const message = 'feat: add thing\n\n: a line starting with a colon\nBREAKING CHANGE: not a note'
+        const parser = new CommitParser({
+          noteKeywords: []
+        })
+        const commit = parser.parse(message)
+
+        expect(commit.notes).toEqual([])
+      })
+
       it('should trim extra newlines', () => {
         const commit = customParser.parse(
           '\n\n\n\n\n\n\nfeat(scope): broadcast $destroy event on scope destruction\n\n\n'
