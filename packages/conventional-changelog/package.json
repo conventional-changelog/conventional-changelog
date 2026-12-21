@@ -72,7 +72,8 @@
     "conventional-changelog-writer": "workspace:^",
     "conventional-commits-filter": "workspace:^",
     "conventional-commits-parser": "workspace:^",
-    "fd-package-json": "^2.0.0"
+    "fd-package-json": "^2.0.0",
+    "verkit": "catalog:"
   },
   "devDependencies": {
     "conventional-changelog-angular": "workspace:^"
