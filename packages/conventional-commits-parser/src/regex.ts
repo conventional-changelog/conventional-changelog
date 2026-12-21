@@ -27,6 +27,11 @@ function getNotesRegex(
   const noteKeywordsSelection = joinOr(noteKeywords)
 
   if (!notesPattern) {
+    // No keywords, nothing to match: an empty alternation would match every `: text` line.
+    if (!noteKeywordsSelection) {
+      return nomatchRegex
+    }
+
     return new RegExp(`^(?:\\*\\s+)?(${noteKeywordsSelection}):\\s*(.*)`, 'i')
   }
 
@@ -37,7 +42,8 @@ function getReferencePartsRegex(
   issuePrefixes: (string | RegExp)[] | undefined,
   issuePrefixesCaseSensitive: boolean | undefined
 ) {
-  if (!issuePrefixes) {
+  // No prefixes, no references: an empty alternation would make every word with a digit one.
+  if (!issuePrefixes || !joinOr(issuePrefixes)) {
     return nomatchRegex
   }
 
@@ -72,8 +78,9 @@ function getReferencesRegex(
 function getFooterTokenRegex(
   issuePrefixes: (string | RegExp)[] | undefined
 ) {
-  const issuePrefixSeparator = issuePrefixes
-    ? `|\\s+(?:${joinOr(issuePrefixes)})`
+  const issuePrefixesSelection = issuePrefixes ? joinOr(issuePrefixes) : ''
+  const issuePrefixSeparator = issuePrefixesSelection
+    ? `|\\s+(?:${issuePrefixesSelection})`
     : ''
 
   // Footers follow the git trailer convention: the token starts at the
