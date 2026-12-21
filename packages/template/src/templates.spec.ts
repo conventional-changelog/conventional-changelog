@@ -251,7 +251,7 @@ describe('template', () => {
 
         const log = render(templateContext)
 
-        expect(log).toBe('* my header hash, closes #1 #2 #3')
+        expect(log).toBe('* my header hash, closes #1, #2, #3')
       })
 
       it('should link reference if `references` is truthy and `linkReferences` is truthy', () => {
@@ -270,7 +270,7 @@ describe('template', () => {
 
         const log = render(templateContext)
 
-        expect(log).toBe('* my header ([hash](www.myhost.com/a/b/my commits/hash)), closes [#1](www.myhost.com/a/b/my issue/1) [#2](www.myhost.com/a/b/my issue/2) [#3](www.myhost.com/a/b/my issue/3)')
+        expect(log).toBe('* my header ([hash](www.myhost.com/a/b/my commits/hash)), closes [#1](www.myhost.com/a/b/my issue/1), [#2](www.myhost.com/a/b/my issue/2), [#3](www.myhost.com/a/b/my issue/3)')
       })
 
       it('should link reference if `references` is truthy and `linkReferences` is truthy without an owner', () => {
@@ -291,7 +291,7 @@ describe('template', () => {
 
         const log = render(templateContext)
 
-        expect(log).toBe('* my header ([hash](www.myhost.com/a/b/my commits/hash)), closes [#1](www.myhost.com/a/b/my issue/1) [#2](www.myhost.com/a/b/my issue/2) [#3](www.myhost.com/a/b/my issue/3)')
+        expect(log).toBe('* my header ([hash](www.myhost.com/a/b/my commits/hash)), closes [#1](www.myhost.com/a/b/my issue/1), [#2](www.myhost.com/a/b/my issue/2), [#3](www.myhost.com/a/b/my issue/3)')
       })
 
       it('should link reference from a different repository with an owner', () => {

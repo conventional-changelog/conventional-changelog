@@ -179,7 +179,7 @@ describe('conventional-changelog-conventionalcommits', () => {
     expect(chunks[0]).toContain('amazing new module')
     expect(chunks[0]).toContain('**compile:** avoid a bug')
     expect(chunks[0]).toContain('make it faster')
-    expect(chunks[0]).toContain(', closes [#1](https://github.com/conventional-changelog/conventional-changelog/issues/1) [#2](https://github.com/conventional-changelog/conventional-changelog/issues/2)')
+    expect(chunks[0]).toContain(', closes [#1](https://github.com/conventional-changelog/conventional-changelog/issues/1), [#2](https://github.com/conventional-changelog/conventional-changelog/issues/2)')
     expect(chunks[0]).toContain('New build system.')
     expect(chunks[0]).toContain('Not backward compatible.')
     expect(chunks[0]).toContain('**compile:** The Change is huge.')
@@ -313,9 +313,9 @@ describe('conventional-changelog-conventionalcommits', () => {
       .write()
     const chunks = await toArray(log)
 
-    expect(chunks[0]).toContain(', closes [#1](https://github.com/conventional-changelog/conventional-changelog/issues/1) [#2](https://github.com/conventional-changelog/conventional-changelog/issues/2)')
-    expect(chunks[0]).toContain(', references [#1](https://github.com/conventional-changelog/conventional-changelog/issues/1) [conventional-changelog/standard-version#358](https://github.com/conventional-changelog/standard-version/issues/358)')
-    expect(chunks[0]).not.toContain(', closes [#1](https://github.com/conventional-changelog/conventional-changelog/issues/1) [conventional-changelog/standard-version#358]')
+    expect(chunks[0]).toContain(', closes [#1](https://github.com/conventional-changelog/conventional-changelog/issues/1), [#2](https://github.com/conventional-changelog/conventional-changelog/issues/2)')
+    expect(chunks[0]).toContain(', references [#1](https://github.com/conventional-changelog/conventional-changelog/issues/1), [conventional-changelog/standard-version#358](https://github.com/conventional-changelog/standard-version/issues/358)')
+    expect(chunks[0]).not.toContain(', closes [#1](https://github.com/conventional-changelog/conventional-changelog/issues/1), [conventional-changelog/standard-version#358]')
   })
 
   it('should properly format external repository issues given a `formatIssueUrl`', async () => {

@@ -201,7 +201,7 @@ export function commitPartial<Commit extends CommitKnownProps = CommitKnownProps
 
       return reference(linkReference)
     },
-    ' '
+    ', '
   )
 
   return strings(
