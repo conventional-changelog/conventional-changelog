@@ -11,7 +11,9 @@ export function createParserOpts(config) {
       'subject'
     ],
     noteKeywords: BREAKING_CHANGE_KEYWORDS,
-    revertPattern: /^(?:Revert|revert:)\s"?([\s\S]+?)"?\s*This reverts commit (\w*)\./i,
+    // GitHub adds a pull request number to the header of a squashed commit: `Revert "fix: bug (#1)" (#2)`.
+    // Without quotes, as in `revert: fix: bug (#1)`, the number belongs to the reverted header.
+    revertPattern: /^(?:Revert|revert:)\s"?([\s\S]+?)"?(?:(?<=^\S+\s".+")\s\(#\d+\))?\s*This reverts commit (\w*)\./i,
     revertCorrespondence: ['header', 'hash'],
     issuePrefixes: config?.issuePrefixes || ['#']
   }

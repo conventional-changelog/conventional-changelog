@@ -127,6 +127,13 @@ setups([
     testTools.gitCommit(['dashed-type(api): support a hyphen in a type'])
     testTools.gitCommit(['集成: support any alphabet in a type'])
     testTools.gitCommit(['dashed-type!: drop the old format'])
+  },
+  () => {
+    testTools.gitCommit(['feat: short-lived feature (#50)'])
+
+    const hash = testTools.exec('git rev-parse HEAD').trim()
+
+    testTools.gitCommit(['Revert \\"feat: short-lived feature (#50)\\" (#51)', `This reverts commit ${hash}.`])
   }
 ])
 
@@ -763,6 +770,19 @@ describe('conventional-changelog-conventionalcommits', () => {
 
     expect(chunks[0]).toMatch(/custom revert format/)
     expect(chunks[0]).toMatch(/default revert format/)
+  })
+
+  it('should not include a commit reverted by a squashed GitHub pull request', async () => {
+    preparing(18)
+
+    const log = new ConventionalChangelog(testTools.cwd)
+      .readPackage()
+      .config(preset())
+      .write()
+    const chunks = await toArray(log)
+
+    expect(chunks[0]).toMatch('default revert format')
+    expect(chunks[0]).not.toMatch('short-lived feature')
   })
 
   it('should include commits with "Release-As:" footer in CHANGELOG', async () => {
