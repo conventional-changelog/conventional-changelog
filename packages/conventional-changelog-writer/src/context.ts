@@ -146,6 +146,24 @@ export function getFinalContext<Commit extends CommitKnownProps = CommitKnownPro
 }
 
 /**
+ * Filter out reverted commits.
+ * The filter expects a revert before the commit it reverts, so chronological commits are reversed for it.
+ * @param commits
+ * @param isChronological
+ * @returns Commits without reverted commits, in the original order.
+ */
+function filterReverted<Commit extends CommitKnownProps = CommitKnownProps>(
+  commits: TransformedCommit<Commit>[],
+  isChronological: boolean | undefined
+) {
+  if (!isChronological) {
+    return Array.from(filterRevertedCommitsSync(commits))
+  }
+
+  return Array.from(filterRevertedCommitsSync(commits.toReversed())).reverse()
+}
+
+/**
  * Get context prepared for template.
  * @param keyCommit
  * @param commits
@@ -164,7 +182,7 @@ export async function getTemplateContext<Commit extends CommitKnownProps = Commi
   const notes: CommitNote[] = []
   const filteredCommits = (
     options.ignoreReverted
-      ? Array.from(filterRevertedCommitsSync(commits))
+      ? filterReverted(commits, options.reverse)
       : commits
   ).map(commit => ({
     ...commit,

@@ -804,6 +804,54 @@ describe('conventional-changelog-writer', () => {
           expect(chunks[3]).toContain(`## (${todayUtc}`)
         })
 
+        it('should ignore reverted commits', async () => {
+          const commits = [
+            {
+              header: 'feat: first feature',
+              hash: '56185b7356766d2b30cfa2406b257080272e0b7a',
+              notes: [],
+              references: [],
+              revert: null
+            },
+            {
+              header: 'feat: second feature',
+              hash: '815a3f0717bf1dfce007bd076420c609504edcf3',
+              notes: [],
+              references: [],
+              revert: null
+            },
+            {
+              header: 'fix: third fix',
+              hash: '74a3e4d6d25dee2c0d6483a0a3887417728cbe0a',
+              notes: [],
+              references: [],
+              revert: null
+            },
+            {
+              header: 'Revert "feat: first feature"',
+              hash: '789d898b5f8422d7f65cc25135af2c1a95a125ac',
+              notes: [],
+              references: [],
+              revert: {
+                header: 'feat: first feature',
+                hash: '56185b7356766d2b30cfa2406b257080272e0b7a'
+              }
+            }
+          ]
+          const changelog = await writeChangelogString(commits, {
+            version: '1.0.0',
+            date: '2015-04-07'
+          }, {
+            reverse: true,
+            commitsSort: () => 0
+          })
+
+          expect(changelog.trim()).toBe(`## 1.0.0 (2015-04-07)
+
+* feat: second feature 815a3f0
+* fix: third fix 74a3e4d`)
+        })
+
         it('should still generate a block even if the commit is ignored', async () => {
           const chunks = (await toArray(getStream().pipe(writeChangelogStream({}, {
             transform() {
