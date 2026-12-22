@@ -99,7 +99,7 @@ The same options configure all three functions. Defaults come from the [`default
 | `breakingHeaderPattern` | `RegExp` | | Matches a breaking-change header (e.g. `feat!: …`). |
 | `mergePattern` | `RegExp` | | Matches merge / PR headers; the next line is used as the conventional header. |
 | `mergeCorrespondence` | `string[]` | | Names for the merge pattern's capture groups. |
-| `revertPattern` | `RegExp` | `/^Revert\s"([\s\S]*)"\s*This reverts commit (\w*)\.?/` | Detects revert commits. |
+| `revertPattern` | `RegExp` | `/^Revert\s"([\s\S]*)"(?:\s\(#\d+\))?\s*This reverts commit (\w*)\.?/` | Detects revert commits. |
 | `revertCorrespondence` | `string[]` | `['header', 'hash']` | Names for the revert pattern's capture groups. |
 | `fieldPattern` | `RegExp` | `/^-(?=.*\w)(.*?)-$/` | Matches custom `-field-` blocks in the body. |
 | `noteKeywords` | `(string \| RegExp)[]` | `['BREAKING CHANGE', 'BREAKING-CHANGE']` | Keywords that start a note. Case-insensitive. |

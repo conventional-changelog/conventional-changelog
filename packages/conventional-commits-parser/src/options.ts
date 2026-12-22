@@ -20,7 +20,8 @@ export const defaultOptions: ParserOptions = {
     'scope',
     'subject'
   ],
-  revertPattern: /^Revert\s"([\s\S]*)"\s*This reverts commit (\w*)\.?/,
+  // GitHub adds a pull request number to the header of a squashed commit: `Revert "fix: bug (#1)" (#2)`
+  revertPattern: /^Revert\s"([\s\S]*)"(?:\s\(#\d+\))?\s*This reverts commit (\w*)\.?/,
   revertCorrespondence: ['header', 'hash'],
   // The field name must contain at least one word character so that
   // YAML document markers like `---` are not treated as field markers.

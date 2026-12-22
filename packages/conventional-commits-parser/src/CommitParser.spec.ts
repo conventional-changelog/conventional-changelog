@@ -1852,6 +1852,18 @@ describe('conventional-commits-parser', () => {
         })
       })
 
+      it('should parse revert squashed by GitHub', () => {
+        const commit = new CommitParser().parse(
+          'Revert "feat: add "quoted" option (#12)" (#15)\n\n'
+          + 'This reverts commit 9bb4d6ccbe80b7704c6b7f53317ca8146bc103ca.'
+        )
+
+        expect(commit.revert).toEqual({
+          header: 'feat: add "quoted" option (#12)',
+          hash: '9bb4d6ccbe80b7704c6b7f53317ca8146bc103ca'
+        })
+      })
+
       it('should parse revert even if a field is missing', () => {
         const commit = customParser.parse(
           'Revert ""\n\n'
