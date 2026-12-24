@@ -42,6 +42,7 @@ export function createCommitObject(initialData: Partial<Commit> = {}): Commit {
 export class CommitParser {
   private readonly options: ParserOptions
   private readonly regexes: ParserRegexes
+  private readonly urls: RegExp
   private lines: string[] = []
   private lineIndex = 0
   private commit = createCommitObject()
@@ -52,6 +53,9 @@ export class CommitParser {
       ...options
     }
     this.regexes = getParserRegexes(this.options)
+    // `url` stops at characters like `(`, so take the rest of the word too.
+    // `[#1](https://...)` is already a link, so its label is a part of the URL.
+    this.urls = new RegExp(`(?:\\[[^[\\]]*\\]\\()?${this.regexes.url.source}\\S*`, 'g')
   }
 
   private currentLine() {
@@ -68,22 +72,18 @@ export class CommitParser {
 
   private parseReference(
     input: string,
+    text: string,
     action: string | null
   ) {
-    const { regexes } = this
-
-    if (regexes.url.test(input)) {
-      return null
-    }
-
-    const matches = regexes.referenceParts.exec(input)
+    const matches = this.regexes.referenceParts.exec(text)
 
     if (!matches) {
       return null
     }
 
+    const raw = input.slice(matches.index, matches.index + matches[0].length)
     let [
-      raw,
+      ,
       repository = null,
       prefix,
       issue
@@ -117,34 +117,37 @@ export class CommitParser {
     const regex = isFooterToken
       ? regexes.footerReferences
       : regexes.references
+    // Links may have a part like `#issuecomment-1`, which is not a reference.
+    // Blanked and not removed, so positions stay the same as in the input.
+    const text = input.replace(this.urls, url => ' '.repeat(url.length))
     // Text outside of action sentences, like `#1` in `#1 Fixes #2`,
     // may also have references, but without an action
-    const sentences: [string | null, string][] = []
+    const sentences: [string | null, number, number][] = []
     let lastIndex = 0
     let matches: RegExpExecArray | null
 
     while (true) {
-      matches = regex.exec(input)
+      matches = regex.exec(text)
 
       if (!matches) {
         break
       }
 
       sentences.push(
-        [null, input.slice(lastIndex, matches.index)],
-        [matches[1] || null, matches[2] || '']
+        [null, lastIndex, matches.index],
+        [matches[1] || null, regex.lastIndex - matches[2].length, regex.lastIndex]
       )
       lastIndex = regex.lastIndex
     }
 
-    sentences.push([null, input.slice(lastIndex)])
+    sentences.push([null, lastIndex, input.length])
 
     const references: CommitReference[] = []
     let reference: CommitReference | null
 
-    for (const [action, sentence] of sentences) {
+    for (const [action, start, end] of sentences) {
       while (true) {
-        reference = this.parseReference(sentence, action)
+        reference = this.parseReference(input.slice(start, end), text.slice(start, end), action)
 
         if (!reference) {
           break
