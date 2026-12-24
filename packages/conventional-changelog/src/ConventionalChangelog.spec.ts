@@ -1449,6 +1449,35 @@ describe('conventional-changelog', () => {
         expect(chunks[0]).toContain('foo%401.0.0...foo%402.0.0')
       })
 
+      it.each([
+        ['string', 'foo@'],
+        ['regular expression', /^foo@/],
+        ['any package', packagePrefix()]
+      ])('should separate releases by tags with %s prefix', async (_, prefix) => {
+        preparing(17)
+
+        const log = new ConventionalChangelog(testTools.cwd)
+          .readPackage()
+          .loadPreset('angular')
+          .options({
+            releaseCount: 2
+          })
+          .tags({
+            prefix
+          })
+          .write()
+        const chunks = await toArray(log)
+
+        expect(chunks.length).toBe(2)
+
+        expect(chunks[0]).toContain('foo%401.1.0...foo%402.0.0')
+        expect(chunks[0]).toContain('second lerna style commit woo')
+        expect(chunks[0]).not.toContain('first lerna style commit hooray')
+
+        expect(chunks[1]).toContain('foo%401.0.0...foo%401.1.0')
+        expect(chunks[1]).toContain('first lerna style commit hooray')
+      })
+
       it('should generate the changelog of the last two releases', async () => {
         preparing(17)
 

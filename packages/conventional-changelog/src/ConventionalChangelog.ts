@@ -46,6 +46,7 @@ import {
   isUnreleasedVersion,
   versionTagRegex,
   matchSemverTag,
+  matchTagPrefix,
   defaultCommitTransform,
   bindLogNamespace
 } from './utils.js'
@@ -210,11 +211,14 @@ export class ConventionalChangelog {
               context.currentTag ||= firstCommitHash
             }
           } else if (!context.currentTag) {
-            if (tags?.prefix) {
-              context.currentTag = tags.prefix + (context.version || '')
-            } else {
-              context.currentTag = guessNextTag(semverTags[0], context.version)
-            }
+            const prefix = tags?.prefix instanceof RegExp
+              // the next tag has the prefix of the last one
+              ? matchTagPrefix(semverTags[0] || '', tags.prefix)
+              : tags?.prefix
+
+            context.currentTag = prefix
+              ? prefix + (context.version || '')
+              : guessNextTag(semverTags[0], context.version)
           }
         }
 
