@@ -63,6 +63,23 @@ export function isUnreleasedVersion(
     && (lastTag === version || lastTag === `v${version}`)
 }
 
+/**
+ * Get the part of a tag matched by the tag prefix.
+ * @param tag
+ * @param prefix
+ * @returns Matched prefix, or `null` if the tag doesn't have it.
+ */
+export function matchTagPrefix(
+  tag: string,
+  prefix: string | RegExp
+) {
+  if (typeof prefix === 'string') {
+    return tag.startsWith(prefix) ? prefix : null
+  }
+
+  return tag.match(prefix)?.[0] ?? null
+}
+
 export const versionTagRegex = /tag:\s*(.*?)[,)]/gi
 export const defaultVersionRegex = /tag:\s*[v=]?(.*?)[,)]/gi
 
@@ -85,9 +102,6 @@ export function matchSemverTag(
 export function defaultCommitTransform(commit: Commit, params: Params) {
   const { tags, options: { formatDate } } = params
   const prefix = tags?.prefix
-  const versionRegex = prefix
-    ? new RegExp(`tag:\\s*[v=]?${prefix}(.*?)[,)]`, 'gi')
-    : defaultVersionRegex
   const {
     committerDate,
     gitTags
@@ -97,11 +111,14 @@ export function defaultCommitTransform(commit: Commit, params: Params) {
       ? formatDate!(committerDate)
       : committerDate
   }
-  const version = matchSemverTag(
+  const unprefix = (tag: string) => (prefix ? tag.replace(prefix, '') : tag)
+  const tag = matchSemverTag(
     gitTags,
-    versionRegex,
-    version => !(tags?.skipUnstable && isPrereleaseVersion(version))
+    prefix ? versionTagRegex : defaultVersionRegex,
+    tag => (!prefix || matchTagPrefix(tag, prefix) !== null)
+      && !(tags?.skipUnstable && isPrereleaseVersion(unprefix(tag)))
   )
+  const version = tag && unprefix(tag)
 
   if (version) {
     patch.version = version
