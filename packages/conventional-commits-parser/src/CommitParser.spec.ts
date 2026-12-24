@@ -1433,6 +1433,80 @@ describe('conventional-commits-parser', () => {
         expect(commit.references).toEqual([])
       })
 
+      it('should parse references next to URLs', () => {
+        const parser = new CommitParser({
+          ...customOptions,
+          referenceActions: ['closes', 'fix']
+        })
+        const commit = parser.parse(
+          'feat(scope): broadcast $destroy event (#1), see https://example.com/docs#2\n'
+          + '\n'
+          + 'Broken since https://github.com/org/repo/commit/abc123, org/repo#3 has a test\n'
+          + 'Closes #4, see https://en.wikipedia.org/wiki/Event_(computing)#section-5 and #6'
+        )
+
+        expect(commit.references.map(({ action, owner, repository, issue, raw }) => ({
+          action,
+          owner,
+          repository,
+          issue,
+          raw
+        }))).toEqual([
+          {
+            action: null,
+            owner: null,
+            repository: null,
+            issue: '1',
+            raw: 'feat(scope): broadcast $destroy event (#1'
+          },
+          {
+            action: null,
+            owner: 'org',
+            repository: 'repo',
+            issue: '3',
+            raw: 'Broken since https://github.com/org/repo/commit/abc123, org/repo#3'
+          },
+          {
+            action: 'Closes',
+            owner: null,
+            repository: null,
+            issue: '4',
+            raw: '#4'
+          },
+          {
+            action: 'Closes',
+            owner: null,
+            repository: null,
+            issue: '6',
+            raw: ', see https://en.wikipedia.org/wiki/Event_(computing)#section-5 and #6'
+          }
+        ])
+      })
+
+      it('should ignore labels of markdown links', () => {
+        const commit = customParser.parse(
+          'feat(scope): broadcast $destroy event\n'
+          + '\n'
+          + 'Follows [the event #1](https://example.com/1), (see #2)'
+        )
+
+        expect(commit.references.map(({ issue }) => issue)).toEqual(['2'])
+      })
+
+      it('should not read actions in URLs', () => {
+        const parser = new CommitParser({
+          ...customOptions,
+          referenceActions: ['closes', 'fix']
+        })
+        const commit = parser.parse(
+          'feat(scope): broadcast $destroy event\n'
+          + '\n'
+          + 'See https://example.com/fix/1 and #2'
+        )
+
+        expect(commit.references.map(({ action, issue }) => [action, issue])).toEqual([[null, '2']])
+      })
+
       it('should ignore URL references', () => {
         const commit = customParser.parse(
           'feat(scope): broadcast $destroy event on scope destruction\n'
