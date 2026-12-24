@@ -595,6 +595,13 @@ describe('conventional-commits-parser', () => {
           expect(match?.[1]).toBe('some_one')
         })
 
+        it('should not match email addresses', () => {
+          const { mentions } = getParserRegexes()
+
+          expect('Signed-off-by: Jane <jane.doe@example.com>'.match(mentions)).toBe(null)
+          expect('Email 1+joe_@users.noreply.github.com or @joe'.match(mentions)).toEqual(['@joe'])
+        })
+
         it('should match mention with parentheses', () => {
           const body = 'Fix feature1 (by @someone)'
           const { mentions } = getParserRegexes()

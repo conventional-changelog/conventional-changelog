@@ -102,7 +102,8 @@ export function getParserRegexes(
     references,
     footerReferences,
     footerToken,
-    mentions: /@([\w-]+)/g,
+    // A mention starts a word, so the domain of an email address is not a mention.
+    mentions: /(?<!\w)@([\w-]+)/g,
     url: /\b(?:https?):\/\/(?:www\.)?([-a-zA-Z0-9@:%_+.~#?&//=])+\b/
   }
 }
