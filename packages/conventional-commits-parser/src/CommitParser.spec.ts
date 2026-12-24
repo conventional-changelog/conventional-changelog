@@ -678,7 +678,7 @@ describe('conventional-commits-parser', () => {
               prefix: '#'
             }
           ],
-          mentions: ['example'],
+          mentions: [],
           revert: null
         })
       })
@@ -851,6 +851,18 @@ describe('conventional-commits-parser', () => {
     })
 
     describe('mentions', () => {
+      it('should not mention the email addresses of the trailers', () => {
+        const parser = new CommitParser()
+        const commit = parser.parse(`fix(parser): handle empty input
+
+Reported by @bob.
+
+Signed-off-by: Jane <jane@example.com>
+Co-authored-by: Joe <1+joe@users.noreply.github.com>`)
+
+        expect(commit.mentions).toEqual(['bob'])
+      })
+
       it('should mention someone in the commit', () => {
         const parser = new CommitParser({
           headerPattern: /^(\w*)(?:\(([\w$.\-* ]*)\))?: (.*)$/,
