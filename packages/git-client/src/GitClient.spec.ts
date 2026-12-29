@@ -238,5 +238,14 @@ describe('git-client', () => {
         await expect(toArray(tagsStream)).rejects.toThrow(/--max-count=1/)
       })
     })
+
+    describe('setConfig', () => {
+      it('should set an empty value', async () => {
+        await client.setConfig('test.empty', 'value')
+        await client.setConfig('test.empty', '')
+
+        expect(await client.getConfig('test.empty')).toBe('')
+      })
+    })
   })
 })
