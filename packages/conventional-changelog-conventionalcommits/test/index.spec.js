@@ -875,6 +875,23 @@ describe('conventional-changelog-conventionalcommits', () => {
 
       expect(result.level).toBe(0)
     })
+
+    it('should bump minor version for a feature type in any letter case', () => {
+      const { whatBump } = preset()
+      const result = whatBump([
+        {
+          type: 'Feat',
+          notes: []
+        },
+        {
+          type: 'FEATURE',
+          notes: []
+        }
+      ])
+
+      expect(result.level).toBe(1)
+      expect(result.reason).toBe('There are 0 BREAKING CHANGES and 2 features')
+    })
   })
 
   describe('type effects', () => {

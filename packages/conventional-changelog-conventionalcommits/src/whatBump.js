@@ -34,7 +34,7 @@ export function createWhatBump(config = {}) {
             level = 2
           }
 
-          if (commit.type === 'feat' || commit.type === 'feature') {
+          if (entry.type === 'feat' || entry.type === 'feature') {
             features += 1
 
             if (level > 1) {
