@@ -292,8 +292,8 @@ importers:
         specifier: ^3.1.0
         version: 3.1.0
       canvaskit-wasm:
-        specifier: ^0.42.0
-        version: 0.42.0
+        specifier: ^0.43.0
+        version: 0.43.1
       starlight-llms-txt:
         specifier: ^0.12.0
         version: 0.12.0(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@astrojs/starlight@0.43.2(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.14(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))(supports-color@7.2.0)(typescript@6.0.3))(astro@7.4.14(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))(supports-color@7.2.0)
@@ -414,6 +414,7 @@ packages:
     engines: {node: '>=22.23.4'}
     peerDependencies:
       '@astrojs/markdown-remark': ^7.3.0
+      '@astrojs/markdown-satteri': ^0.4.0
       astro: ^7.2.10
     peerDependenciesMeta:
       '@astrojs/markdown-remark':
@@ -2049,6 +2050,9 @@ packages:
 
   canvaskit-wasm@0.42.0:
     resolution: {integrity: sha512-N3ikotmzYwDVAcpQKDMptBT2P5pIEWS9ywdmrQA2awwaMF9cxKEFuxZZHv9ay1Em9kDjxDsPtwUzDm1uNj136g==}
+
+  canvaskit-wasm@0.43.1:
+    resolution: {integrity: sha512-GLc0om7/6wNlg1CPTZwkX8Xd9bmzrvJLhYTz2HNfHH6M1MCIEMwB5wVT6Ltj/GCh6NHgoL2HAbGEiUUKbG6SCQ==}
 
   ccount@2.0.1:
     resolution: {integrity: sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg==}
@@ -5803,6 +5807,10 @@ snapshots:
   callsites@3.1.0: {}
 
   canvaskit-wasm@0.42.0:
+    dependencies:
+      '@webgpu/types': 0.1.21
+
+  canvaskit-wasm@0.43.1:
     dependencies:
       '@webgpu/types': 0.1.21
 

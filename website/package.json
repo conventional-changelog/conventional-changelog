@@ -32,7 +32,7 @@
     "astro": "^7.4.14",
     "astro-og-canvas": "^0.13.3",
     "astro-vtbot": "^3.1.0",
-    "canvaskit-wasm": "^0.42.0",
+    "canvaskit-wasm": "^0.43.0",
     "starlight-llms-txt": "^0.12.0"
   },
   "devDependencies": {
