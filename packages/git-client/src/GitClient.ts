@@ -366,12 +366,19 @@ export class GitClient {
    * @param value - Config value.
    */
   async setConfig(key: string, value: string) {
-    await this.exec(
+    // Not `exec`: it drops empty arguments, and an empty value is a valid config value
+    const args = [
       'config',
       '--',
       key,
       value
-    )
+    ]
+
+    this.debug?.(args)
+
+    await output(spawn('git', args, {
+      cwd: this.cwd
+    }))
   }
 
   /**
