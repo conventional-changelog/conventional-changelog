@@ -40,6 +40,24 @@ describe('template', () => {
         expect(references).toEqual(['#1', '#2'])
       })
 
+      it('should collect unlinked issue references without calling URL formatters', () => {
+        const format = createFormatter({
+          formatIssueUrl: () => {
+            throw new Error('unexpected issue URL')
+          },
+          formatUserUrl: () => {
+            throw new Error('unexpected user URL')
+          }
+        })
+        const references: string[] = []
+
+        expect(format('see #1 by @dlmr and [#2](https://tracker/2)', {
+          linkReferences: false
+        } as any, references))
+          .toBe('see #1 by @dlmr and [#2](https://tracker/2)')
+        expect(references).toEqual(['#1'])
+      })
+
       it('should format and collect references to other repositories', () => {
         const format = createFormatter({
           formatIssueUrl: (_context: unknown, reference: IssueReference) => `https://host/${reference.owner}/${reference.repository}/${reference.issue}`

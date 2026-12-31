@@ -133,6 +133,14 @@ export function createReferencesFormatter<Commit extends CommitKnownProps = Comm
       user
     } = args.at(-1) as Partial<IssueReference & { user: string }>
 
+    if (context.linkReferences === false) {
+      if (issue) {
+        references?.push(match)
+      }
+
+      return match
+    }
+
     if (issue) {
       const issueUrl = options.formatIssueUrl(context, {
         owner,
